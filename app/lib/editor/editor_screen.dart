@@ -23,6 +23,7 @@ import 'editor_controller.dart';
 import 'find_bar.dart';
 import 'notes_dialog.dart';
 import 'outline_titles.dart';
+import 'scene_order.dart';
 import 'shortcuts.dart';
 import 'smart_typing.dart';
 import 'stats_dialog.dart';
@@ -595,6 +596,12 @@ class _EditorScreenState extends State<EditorScreen> {
     _documentFocus.requestFocus();
   }
 
+  void _reorderScene(int from, int to) {
+    _editor.reorderScene(from, to);
+    _documentFocus.requestFocus();
+    revealCaret(_documentFocus);
+  }
+
   void _openFind() {
     final TextSelection selection = _editor.text.selection;
     final String selected = selection.isValid && !selection.isCollapsed
@@ -850,6 +857,9 @@ class _EditorScreenState extends State<EditorScreen> {
                             items: sidebarTitles(outline),
                             selectedIndex: current,
                             onSelected: _goTo,
+                            onReorder: _reorderScene,
+                            canReorder: (int from, int to) =>
+                                canMoveScene(outline, from, to),
                             collapsed: _focus.sidebarCollapsed,
                             dimmed: dimmed,
                           ),

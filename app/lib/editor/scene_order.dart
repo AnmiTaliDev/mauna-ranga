@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../bridge/generated/api/document.dart';
 
 class SceneMove {
@@ -14,32 +16,61 @@ SceneMove? moveScene(
   int index,
   int direction,
 ) {
-  final int neighbor = index + direction;
-  if (neighbor < 0 ||
-      neighbor >= outline.length ||
-      outline[index].level != 0 ||
-      outline[neighbor].level != 0) {
+  return moveSceneTo(text, outline, index, index + direction);
+}
+
+bool canMoveScene(List<OutlineEntry> outline, int from, int to) {
+  if (from == to ||
+      from < 0 ||
+      to < 0 ||
+      from >= outline.length ||
+      to >= outline.length) {
+    return false;
+  }
+  return outline
+      .sublist(math.min(from, to), math.max(from, to) + 1)
+      .every((OutlineEntry entry) => entry.level == 0);
+}
+
+SceneMove? moveSceneTo(
+  String text,
+  List<OutlineEntry> outline,
+  int from,
+  int to,
+) {
+  if (!canMoveScene(outline, from, to)) {
     return null;
   }
-  final int upper = direction < 0 ? neighbor : index;
-  final int start = outline[upper].offset;
-  final int middle = outline[upper + 1].offset;
-  final int end = upper + 2 < outline.length
-      ? outline[upper + 2].offset
+  final int first = math.min(from, to);
+  final int last = math.max(from, to);
+  final int start = outline[first].offset;
+  final int end = last + 1 < outline.length
+      ? outline[last + 1].offset
       : text.length;
-  final String first = text.substring(start, middle);
-  final String second = text.substring(middle, end);
-  final String firstBody = _body(first);
-  final String secondBody = _body(second);
-  final String firstTrail = first.substring(firstBody.length);
-  final String secondTrail = second.substring(secondBody.length);
-  final String movedFirst =
-      secondBody + (firstTrail.length >= 2 ? firstTrail : '\n\n');
-  final String movedSecond = firstBody + secondTrail;
-  return SceneMove(
-    text.substring(0, start) + movedFirst + movedSecond + text.substring(end),
-    direction < 0 ? start : start + movedFirst.length,
-  );
+  final List<String> bodies = <String>[];
+  final List<String> trails = <String>[];
+  for (int i = first; i <= last; i++) {
+    final String block = text.substring(
+      outline[i].offset,
+      i == last ? end : outline[i + 1].offset,
+    );
+    final String body = _body(block);
+    bodies.add(body);
+    trails.add(block.substring(body.length));
+  }
+  bodies.insert(to - first, bodies.removeAt(from - first));
+  final StringBuffer moved = StringBuffer();
+  int caret = start;
+  for (int i = 0; i < bodies.length; i++) {
+    if (i == to - first) {
+      caret = start + moved.length;
+    }
+    final bool inner = i + 1 < bodies.length;
+    moved
+      ..write(bodies[i])
+      ..write(inner && trails[i].length < 2 ? '\n\n' : trails[i]);
+  }
+  return SceneMove(text.replaceRange(start, end, moved.toString()), caret);
 }
 
 String _body(String block) {

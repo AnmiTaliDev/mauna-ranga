@@ -36,6 +36,20 @@ void main() {
     editor.dispose();
   });
 
+  test('a scene moves over two others and keeps their order', () async {
+    final EditorController editor = EditorController();
+    await editor.load(source);
+    final SceneMove? move = moveSceneTo(source, editor.outline, 2, 0);
+    expect(
+      move?.text,
+      'INT. C - DAY\n\nThird.\n\nINT. A - DAY\n\nFirst.\n\nINT. B - DAY\n\nSecond.',
+    );
+    expect(move?.caret, 0);
+    final SceneMove? down = moveSceneTo(source, editor.outline, 0, 2);
+    expect(down?.caret, down?.text.indexOf('INT. A - DAY'));
+    editor.dispose();
+  });
+
   test('moving past the first or last scene does nothing', () async {
     final EditorController editor = EditorController();
     await editor.load(source);

@@ -341,7 +341,14 @@ class EditorController extends ChangeNotifier {
     if (index == null) {
       return;
     }
-    final SceneMove? move = moveScene(text.text, outline, index, direction);
+    _applyMove(moveScene(text.text, outline, index, direction));
+  }
+
+  void reorderScene(int from, int to) {
+    _applyMove(moveSceneTo(text.text, outline, from, to));
+  }
+
+  void _applyMove(SceneMove? move) {
     if (move == null) {
       return;
     }

@@ -67,13 +67,13 @@ Find and replace opens as a bar over the document. It highlights every match, sh
 
 Choosing a scene in the sidebar or the command palette, choosing a note and moving a scene scroll the document to the caret.
 
-Moving a scene swaps it with the neighbouring scene. A scene does not move across a section heading.
+Moving a scene swaps it with the neighbouring scene. Dragging a scene in the sidebar moves it to the place of the scene it is dropped on. A scene does not move across a section heading.
 
 With autosave on, an opened or already saved file is written two seconds after the last edit. Closing the window or replacing the document saves it without asking. A failed write is reported in the status bar. Autosave does not check whether another program has changed the file.
 
 An unsaved document is copied to `recovery.json` in the settings directory two seconds after the last edit. If the app starts and finds a copy that differs from the file on disk, it offers to restore it. Saving, opening a file and discarding remove the copy. There is one copy for the whole app, so two running instances overwrite each other.
 
-The sidebar lists sections and scene headings, indented by section level. The status bar shows words, pages, runtime and the page of the caret from the engine. An element that continues over a page break counts for the page where it starts. The panels dim while you type and return to full contrast when the pointer moves or the selection changes.
+The sidebar lists sections and scene headings, indented by section level, and keeps the current entry in view. The status bar shows words, pages, runtime and the page of the caret from the engine. An element that continues over a page break counts for the page where it starts. The panels dim while you type and return to full contrast when the pointer moves or the selection changes.
 
 On Linux the system window frame is off and the app draws its own title bar: the file name with a dot when there are unsaved changes, minimize, maximize and close buttons. Dragging the bar moves the window, a double click maximizes it, the window edges and corners resize it. Closing the window with unsaved changes asks to save, discard or cancel, whether the close comes from the button, Alt+F4 or the window manager: the runner holds the GTK `delete-event` and asks the app through `closeRequested`. The window operations go through the `mauna_ranga/window` method channel in `linux/runner/window_channel.cc`. On Windows and macOS the system frame stays.
 

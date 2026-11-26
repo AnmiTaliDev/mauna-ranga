@@ -8,7 +8,7 @@ Desktop Fountain screenplay editor. It uses the Mauna Ranga engine through `flut
 
 - Flutter 3.35 or newer (Dart 3.9 or newer)
 - Rust toolchain, see [../mauna-ranga/README.md](../mauna-ranga/README.md)
-- `mauna` 0.2, `flutter_rust_bridge` 2.13.0, `file_selector` 1.1
+- `mauna` 0.3, `flutter_rust_bridge` 2.13.0, `file_selector` 1.1
 - `flutter_localizations` (Flutter SDK) and `intl` 0.20, for the localized interface
 - `flutter_rust_bridge_codegen` 2.13.0, only to regenerate bindings
 

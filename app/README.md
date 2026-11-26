@@ -37,7 +37,7 @@ flutter_rust_bridge_codegen generate
 
 The toolbar has the File and View menus and the Settings button. The File menu creates, opens, saves, imports FDX and exports to PDF, FDX, HTML and plain text, and lists the ten most recent files. The View menu holds the command palette, the sidebar, find and replace, statistics, scene moves and focus mode. Most menu commands are also in the command palette.
 
-Shortcuts:
+Shortcuts (on macOS, Cmd replaces Ctrl):
 
 | Shortcut | Action |
 |---|---|

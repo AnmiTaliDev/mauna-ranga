@@ -20,6 +20,7 @@ import 'dialogs.dart';
 import 'editor_controller.dart';
 import 'find_dialog.dart';
 import 'notes_dialog.dart';
+import 'shortcuts.dart';
 import 'stats_dialog.dart';
 import 'toolbar_menu.dart';
 
@@ -531,34 +532,22 @@ class _EditorScreenState extends State<EditorScreen> {
       onKeyEvent: _onKey,
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.keyK, control: true):
-              _openPalette,
-          const SingleActivator(LogicalKeyboardKey.keyB, control: true):
-              _focus.toggleSidebar,
-          const SingleActivator(LogicalKeyboardKey.comma, control: true):
-              _openSettings,
-          const SingleActivator(
-            LogicalKeyboardKey.keyF,
-            control: true,
-            shift: true,
-          ): _toggleFocusMode,
+          commandShortcut(LogicalKeyboardKey.keyK): _openPalette,
+          commandShortcut(LogicalKeyboardKey.keyB): _focus.toggleSidebar,
+          commandShortcut(LogicalKeyboardKey.comma): _openSettings,
+          commandShortcut(LogicalKeyboardKey.keyF, shift: true):
+              _toggleFocusMode,
           const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true):
               _moveSceneUp,
           const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
               _moveSceneDown,
           const SingleActivator(LogicalKeyboardKey.escape):
               _focus.exitFocusMode,
-          const SingleActivator(LogicalKeyboardKey.keyF, control: true):
-              _openFind,
-          const SingleActivator(LogicalKeyboardKey.keyN, control: true):
-              _newDocument,
-          const SingleActivator(LogicalKeyboardKey.keyO, control: true): _open,
-          const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
-          const SingleActivator(
-            LogicalKeyboardKey.keyS,
-            control: true,
-            shift: true,
-          ): _saveAs,
+          commandShortcut(LogicalKeyboardKey.keyF): _openFind,
+          commandShortcut(LogicalKeyboardKey.keyN): _newDocument,
+          commandShortcut(LogicalKeyboardKey.keyO): _open,
+          commandShortcut(LogicalKeyboardKey.keyS): _save,
+          commandShortcut(LogicalKeyboardKey.keyS, shift: true): _saveAs,
         },
         child: MouseRegion(
           onHover: _onPointerMoved,
@@ -580,9 +569,13 @@ class _EditorScreenState extends State<EditorScreen> {
                             MenuEntry(
                               l10n.newDocument,
                               _newDocument,
-                              shortcut: 'Ctrl+N',
+                              shortcut: commandLabel('N'),
                             ),
-                            MenuEntry(l10n.open, _open, shortcut: 'Ctrl+O'),
+                            MenuEntry(
+                              l10n.open,
+                              _open,
+                              shortcut: commandLabel('O'),
+                            ),
                             for (final String file
                                 in widget.settings.recentFiles)
                               MenuEntry(
@@ -591,11 +584,15 @@ class _EditorScreenState extends State<EditorScreen> {
                                 ),
                                 () => _openRecent(file),
                               ),
-                            MenuEntry(l10n.save, _save, shortcut: 'Ctrl+S'),
+                            MenuEntry(
+                              l10n.save,
+                              _save,
+                              shortcut: commandLabel('S'),
+                            ),
                             MenuEntry(
                               l10n.saveAs,
                               _saveAs,
-                              shortcut: 'Ctrl+Shift+S',
+                              shortcut: commandLabel('Shift+S'),
                             ),
                             const MenuEntry.separator(),
                             MenuEntry(l10n.importFdx, _importFdx),
@@ -611,19 +608,19 @@ class _EditorScreenState extends State<EditorScreen> {
                             MenuEntry(
                               l10n.menuCommands,
                               _openPalette,
-                              shortcut: 'Ctrl+K',
+                              shortcut: commandLabel('K'),
                             ),
                             MenuEntry(
                               _focus.sidebarOpen
                                   ? l10n.sidebarHide
                                   : l10n.sidebarShow,
                               _focus.toggleSidebar,
-                              shortcut: 'Ctrl+B',
+                              shortcut: commandLabel('B'),
                             ),
                             MenuEntry(
                               l10n.findAndReplace,
                               _openFind,
-                              shortcut: 'Ctrl+F',
+                              shortcut: commandLabel('F'),
                             ),
                             MenuEntry(l10n.statistics, _openStats),
                             MenuEntry(l10n.notes, _openNotes),
@@ -640,7 +637,7 @@ class _EditorScreenState extends State<EditorScreen> {
                             MenuEntry(
                               l10n.focusModeEnter,
                               _toggleFocusMode,
-                              shortcut: 'Ctrl+Shift+F',
+                              shortcut: commandLabel('Shift+F'),
                             ),
                           ],
                         ),

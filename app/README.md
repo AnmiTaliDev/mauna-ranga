@@ -57,6 +57,8 @@ Tab completes only on a line that follows a blank line and holds no lowercase le
 
 Find and replace ignores case and has a whole word switch, so replacing `ST` with `STEEL` leaves `STELLA` alone. Replace all renames a character in the whole text. Statistics lists the speeches and dialogue words of every character. Notes lists every `[[note]]` of the document with its scene, and choosing one moves the caret there.
 
+Choosing a scene in the sidebar or the command palette, choosing a note and moving a scene scroll the document to the caret.
+
 Moving a scene swaps it with the neighbouring scene. A scene does not move across a section heading.
 
 An unsaved document is copied to `recovery.json` in the settings directory two seconds after the last edit. If the app starts and finds a copy that differs from the file on disk, it offers to restore it. Saving, opening a file and discarding remove the copy. There is one copy for the whole app, so two running instances overwrite each other.

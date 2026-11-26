@@ -15,6 +15,7 @@ import '../settings/app_settings.dart';
 import '../settings/settings_dialog.dart';
 import '../window/title_bar.dart';
 import '../window/window_controls.dart';
+import 'caret.dart';
 import 'command_palette_commands.dart';
 import 'dialogs.dart';
 import 'editor_controller.dart';
@@ -441,15 +442,23 @@ class _EditorScreenState extends State<EditorScreen> {
   }
 
   void _goTo(int index) {
-    _editor.text.selection = TextSelection.collapsed(
-      offset: _editor.outline[index].offset,
-    );
+    _jumpTo(_editor.outline[index].offset);
     _documentFocus.requestFocus();
   }
 
-  void _moveSceneUp() => _editor.moveCurrentScene(-1);
+  void _jumpTo(int offset) {
+    _editor.text.selection = TextSelection.collapsed(offset: offset);
+    revealCaret(_documentFocus);
+  }
 
-  void _moveSceneDown() => _editor.moveCurrentScene(1);
+  void _moveSceneUp() => _moveScene(-1);
+
+  void _moveSceneDown() => _moveScene(1);
+
+  void _moveScene(int direction) {
+    _editor.moveCurrentScene(direction);
+    revealCaret(_documentFocus);
+  }
 
   Future<void> _openNotes() async {
     final int? offset = await showAppDialog<int>(
@@ -457,7 +466,7 @@ class _EditorScreenState extends State<EditorScreen> {
       builder: (BuildContext context) => NotesDialog(notes: _editor.notes()),
     );
     if (offset != null) {
-      _editor.text.selection = TextSelection.collapsed(offset: offset);
+      _jumpTo(offset);
     }
     _documentFocus.requestFocus();
   }

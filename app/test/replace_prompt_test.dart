@@ -72,6 +72,21 @@ void main() {
     expect(documentText(tester), 'My draft.');
   });
 
+  testWidgets('Ctrl+N after Discard gives an empty document', (
+    WidgetTester tester,
+  ) async {
+    await editThenOpen(tester);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await settle(tester);
+    await tester.tap(find.text('Discard'));
+    await settle(tester);
+    expect(documentText(tester), '');
+  });
+
   testWidgets('Discard opens the chosen file', (WidgetTester tester) async {
     await editThenOpen(tester);
     await tester.tap(find.text('Discard'));

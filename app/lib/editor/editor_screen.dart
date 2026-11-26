@@ -267,6 +267,14 @@ class _EditorScreenState extends State<EditorScreen> {
     return location?.path;
   }
 
+  Future<void> _newDocument() async {
+    if (!await _confirmReplace()) {
+      return;
+    }
+    await _editor.load('');
+    await _editor.discardRecovery();
+  }
+
   Future<void> _open() async {
     final XFile? file = await openFile(
       acceptedTypeGroups: const <XTypeGroup>[fountainFiles],
@@ -462,6 +470,7 @@ class _EditorScreenState extends State<EditorScreen> {
           notes: _openNotes,
           moveSceneUp: _moveSceneUp,
           moveSceneDown: _moveSceneDown,
+          newDocument: _newDocument,
           open: _open,
           save: _save,
           saveAs: _saveAs,
@@ -541,6 +550,8 @@ class _EditorScreenState extends State<EditorScreen> {
               _focus.exitFocusMode,
           const SingleActivator(LogicalKeyboardKey.keyF, control: true):
               _openFind,
+          const SingleActivator(LogicalKeyboardKey.keyN, control: true):
+              _newDocument,
           const SingleActivator(LogicalKeyboardKey.keyO, control: true): _open,
           const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
           const SingleActivator(
@@ -566,6 +577,11 @@ class _EditorScreenState extends State<EditorScreen> {
                         ToolbarMenu(
                           label: l10n.menuFile,
                           entries: <MenuEntry>[
+                            MenuEntry(
+                              l10n.newDocument,
+                              _newDocument,
+                              shortcut: 'Ctrl+N',
+                            ),
                             MenuEntry(l10n.open, _open, shortcut: 'Ctrl+O'),
                             for (final String file
                                 in widget.settings.recentFiles)

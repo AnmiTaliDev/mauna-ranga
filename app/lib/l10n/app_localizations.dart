@@ -853,6 +853,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A4'**
   String get paperA4;
+
+  /// No description provided for @newDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newDocument;
+
+  /// No description provided for @commandNewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'New document'**
+  String get commandNewDocument;
 }
 
 class _AppLocalizationsDelegate

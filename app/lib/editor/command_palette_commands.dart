@@ -15,6 +15,7 @@ List<MaunaCommand> editorCommands({
   required VoidCallback notes,
   required VoidCallback moveSceneUp,
   required VoidCallback moveSceneDown,
+  required VoidCallback newDocument,
   required VoidCallback open,
   required VoidCallback save,
   required VoidCallback saveAs,
@@ -32,6 +33,7 @@ List<MaunaCommand> editorCommands({
   required VoidCallback openSettings,
 }) {
   return <MaunaCommand>[
+    MaunaCommand(label: l10n.commandNewDocument, onSelected: newDocument),
     MaunaCommand(label: l10n.commandOpenFile, onSelected: open),
     MaunaCommand(label: l10n.save, onSelected: save),
     MaunaCommand(label: l10n.saveAs, onSelected: saveAs),

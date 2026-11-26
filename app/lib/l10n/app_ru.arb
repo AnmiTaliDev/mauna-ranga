@@ -125,5 +125,7 @@
   "paperSize": "Формат бумаги",
   "paperSizeDescription": "Размер страницы в PDF и при подсчёте страниц.",
   "paperUsLetter": "US Letter",
-  "paperA4": "A4"
+  "paperA4": "A4",
+  "newDocument": "Новый",
+  "commandNewDocument": "Новый документ"
 }

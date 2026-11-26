@@ -419,4 +419,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paperA4 => 'A4';
+
+  @override
+  String get newDocument => 'New';
+
+  @override
+  String get commandNewDocument => 'New document';
 }

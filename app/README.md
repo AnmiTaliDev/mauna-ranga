@@ -35,12 +35,13 @@ flutter_rust_bridge_codegen generate
 
 ## Usage
 
-The toolbar has the File and View menus and the Settings button. The File menu opens, saves, imports FDX and exports to PDF, FDX, HTML and plain text, and lists the ten most recent files. The View menu holds the command palette, the sidebar, find and replace, statistics, scene moves and focus mode. Most menu commands are also in the command palette.
+The toolbar has the File and View menus and the Settings button. The File menu creates, opens, saves, imports FDX and exports to PDF, FDX, HTML and plain text, and lists the ten most recent files. The View menu holds the command palette, the sidebar, find and replace, statistics, scene moves and focus mode. Most menu commands are also in the command palette.
 
 Shortcuts:
 
 | Shortcut | Action |
 |---|---|
+| Ctrl+N | New document |
 | Ctrl+O, Ctrl+S, Ctrl+Shift+S | Open, save, save as |
 | Ctrl+K | Command palette |
 | Ctrl+B | Toggle the sidebar |
@@ -64,7 +65,7 @@ The sidebar lists sections and scene headings. The status bar shows words, pages
 
 On Linux the system window frame is off and the app draws its own title bar: the file name with a dot when there are unsaved changes, minimize, maximize and close buttons. Dragging the bar moves the window, a double click maximizes it, the window edges and corners resize it. Closing the window with unsaved changes asks to save, discard or cancel, whether the close comes from the button, Alt+F4 or the window manager: the runner holds the GTK `delete-event` and asks the app through `closeRequested`. The window operations go through the `mauna_ranga/window` method channel in `linux/runner/window_channel.cc`. On Windows and macOS the system frame stays.
 
-Opening a file, opening a recent file and importing FDX ask to save, discard or cancel when the current document has unsaved changes.
+A new document, opening a file, opening a recent file and importing FDX ask to save, discard or cancel when the current document has unsaved changes.
 
 Files are opened, saved and exported through the system file dialog. Errors are shown in a `MaunaDialog`.
 

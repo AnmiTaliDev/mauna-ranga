@@ -421,4 +421,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paperA4 => 'A4';
+
+  @override
+  String get newDocument => 'Новый';
+
+  @override
+  String get commandNewDocument => 'Новый документ';
 }

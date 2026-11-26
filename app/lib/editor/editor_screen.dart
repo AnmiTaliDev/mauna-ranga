@@ -740,11 +740,15 @@ class _EditorScreenState extends State<EditorScreen> {
               children: <Widget>[
                 Column(
                   children: <Widget>[
-                    if (WindowControls.available && !_focus.focusMode)
-                      TitleBar(title: _windowTitle(), dimmed: dimmed),
                     MaunaToolbar(
                       hidden: _focus.focusMode,
                       dimmed: dimmed,
+                      center: WindowControls.available
+                          ? WindowTitle(title: _windowTitle())
+                          : null,
+                      trailing: <Widget>[
+                        if (WindowControls.available) ...windowButtons(l10n),
+                      ],
                       leading: <Widget>[
                         ToolbarMenu(
                           label: l10n.menuFile,

@@ -7,77 +7,51 @@ import '../l10n/app_localizations.dart';
 const double resizeBorder = 5;
 const double resizeCorner = 12;
 
-class TitleBar extends StatelessWidget {
-  const TitleBar({super.key, required this.title, this.dimmed = false});
+class WindowTitle extends StatelessWidget {
+  const WindowTitle({super.key, required this.title});
 
   final String title;
-
-  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
     final MaunaThemeData theme = MaunaThemeData.of(context);
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Opacity(
-      opacity: dimmed ? theme.metrics.dimmedChromeOpacity : 1,
-      child: Container(
-        height: theme.metrics.toolbarHeight,
-        decoration: BoxDecoration(
-          color: theme.bgChrome,
-          border: Border(
-            bottom: BorderSide(
-              color: theme.line,
-              width: theme.metrics.borderWidth,
-            ),
+    return GestureDetector(
+      key: const ValueKey<String>('title-drag-area'),
+      behavior: HitTestBehavior.opaque,
+      onPanStart: (DragStartDetails details) => WindowControls.startMove(),
+      onDoubleTap: WindowControls.toggleMaximize,
+      child: SizedBox.expand(
+        child: Center(
+          child: Text(
+            title,
+            style: theme.uiStyle.copyWith(fontWeight: FontWeight.w600),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: GestureDetector(
-                key: const ValueKey<String>('title-drag-area'),
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (DragStartDetails details) =>
-                    WindowControls.startMove(),
-                onDoubleTap: WindowControls.toggleMaximize,
-                child: Center(
-                  child: Text(
-                    title,
-                    style: theme.uiStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: theme.spacing.xs),
-              child: Row(
-                spacing: theme.spacing.xs,
-                children: <Widget>[
-                  MaunaToolbarButton(
-                    icon: _minimizeGlyph(),
-                    label: l10n.windowMinimize,
-                    onPressed: WindowControls.minimize,
-                  ),
-                  MaunaToolbarButton(
-                    icon: _maximizeGlyph(),
-                    label: l10n.windowMaximize,
-                    onPressed: WindowControls.toggleMaximize,
-                  ),
-                  MaunaToolbarButton(
-                    icon: MaunaGlyphs.close(),
-                    label: l10n.windowClose,
-                    onPressed: WindowControls.close,
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
+}
+
+List<Widget> windowButtons(AppLocalizations l10n) {
+  return <Widget>[
+    MaunaToolbarButton(
+      icon: _minimizeGlyph(),
+      label: l10n.windowMinimize,
+      onPressed: WindowControls.minimize,
+    ),
+    MaunaToolbarButton(
+      icon: _maximizeGlyph(),
+      label: l10n.windowMaximize,
+      onPressed: WindowControls.toggleMaximize,
+    ),
+    MaunaToolbarButton(
+      icon: MaunaGlyphs.close(),
+      label: l10n.windowClose,
+      onPressed: WindowControls.close,
+    ),
+  ];
 }
 
 class ResizeHandles extends StatelessWidget {

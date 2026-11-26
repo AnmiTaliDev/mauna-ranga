@@ -85,22 +85,15 @@ class _SuggestionLayerState extends State<SuggestionLayer> {
       child: TextFieldTapRegion(
         child: SizedBox(
           width: suggestionWidth,
-          child: MaunaPopup(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: theme.spacing.xs),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  for (int i = 0; i < items.length; i++)
-                    _SuggestionRow(
-                      label: items[i],
-                      highlighted: i == widget.suggestions.highlighted,
-                      onTap: () => widget.onSelected(i),
-                    ),
-                ],
-              ),
-            ),
+          child: MaunaMenu(
+            children: <Widget>[
+              for (int i = 0; i < items.length; i++)
+                MaunaMenuItem(
+                  label: items[i],
+                  highlighted: i == widget.suggestions.highlighted,
+                  onTap: () => widget.onSelected(i),
+                ),
+            ],
           ),
         ),
       ),
@@ -133,50 +126,5 @@ class _CaretLayout extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_CaretLayout oldDelegate) {
     return oldDelegate.caret != caret || oldDelegate.gap != gap;
-  }
-}
-
-class _SuggestionRow extends StatelessWidget {
-  const _SuggestionRow({
-    required this.label,
-    required this.highlighted,
-    required this.onTap,
-  });
-
-  final String label;
-
-  final bool highlighted;
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    return Semantics(
-      button: true,
-      selected: highlighted,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            color: highlighted ? theme.bgCanvas : null,
-            padding: EdgeInsets.symmetric(
-              horizontal: theme.spacing.md,
-              vertical: theme.metrics.listItemPaddingY,
-            ),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.uiStyle.copyWith(
-                color: highlighted ? theme.textPrimary : theme.textSecondary,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -46,7 +46,7 @@ class ToolbarMenu extends StatelessWidget {
               children: <Widget>[
                 Positioned(
                   left: origin.dx,
-                  top: origin.dy + theme.spacing.xs,
+                  top: origin.dy + theme.metrics.menuInset,
                   child: _MenuPanel(entries: entries),
                 ),
               ],
@@ -87,32 +87,18 @@ class _MenuPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
     final int firstRow = entries.indexWhere((MenuEntry e) => !e.isSeparator);
-    return MaunaPopup(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: menuMinWidth),
-        child: IntrinsicWidth(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: theme.spacing.xs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                for (int i = 0; i < entries.length; i++)
-                  if (entries[i].isSeparator)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: theme.spacing.xs),
-                      child: Container(
-                        height: theme.metrics.borderWidth,
-                        color: theme.line,
-                      ),
-                    )
-                  else
-                    _MenuRow(entry: entries[i], autofocus: i == firstRow),
-              ],
-            ),
-          ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: menuMinWidth),
+      child: IntrinsicWidth(
+        child: MaunaMenu(
+          children: <Widget>[
+            for (int i = 0; i < entries.length; i++)
+              if (entries[i].isSeparator)
+                const MaunaMenuSeparator()
+              else
+                _MenuRow(entry: entries[i], autofocus: i == firstRow),
+          ],
         ),
       ),
     );
@@ -140,52 +126,24 @@ class _MenuRowState extends State<_MenuRow> {
 
   @override
   Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    final bool highlighted = _hovered || _focused;
-    final String? shortcut = widget.entry.shortcut;
-    return Semantics(
-      button: true,
-      label: widget.entry.label,
-      child: FocusableActionDetector(
-        autofocus: widget.autofocus,
-        mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (bool value) => setState(() => _hovered = value),
-        onShowFocusHighlight: (bool value) => setState(() => _focused = value),
-        shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.arrowDown): NextFocusIntent(),
-          SingleActivator(LogicalKeyboardKey.arrowUp): PreviousFocusIntent(),
-        },
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent intent) => _select(),
-          ),
-        },
-        child: GestureDetector(
-          onTap: _select,
-          child: Container(
-            color: highlighted ? theme.bgCanvas : null,
-            padding: EdgeInsets.symmetric(
-              horizontal: theme.spacing.md,
-              vertical: theme.metrics.listItemPaddingY,
-            ),
-            child: Row(
-              spacing: theme.spacing.lg,
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    widget.entry.label,
-                    style: theme.uiStyle.copyWith(
-                      color: highlighted
-                          ? theme.textPrimary
-                          : theme.textSecondary,
-                    ),
-                  ),
-                ),
-                if (shortcut != null) Text(shortcut, style: theme.captionStyle),
-              ],
-            ),
-          ),
+    return FocusableActionDetector(
+      autofocus: widget.autofocus,
+      onShowHoverHighlight: (bool value) => setState(() => _hovered = value),
+      onShowFocusHighlight: (bool value) => setState(() => _focused = value),
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.arrowDown): NextFocusIntent(),
+        SingleActivator(LogicalKeyboardKey.arrowUp): PreviousFocusIntent(),
+      },
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (ActivateIntent intent) => _select(),
         ),
+      },
+      child: MaunaMenuItem(
+        label: widget.entry.label,
+        shortcut: widget.entry.shortcut,
+        highlighted: _hovered || _focused,
+        onTap: _select,
       ),
     );
   }

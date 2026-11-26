@@ -17,12 +17,15 @@ import '../window/title_bar.dart';
 import '../window/window_controls.dart';
 import 'caret.dart';
 import 'command_palette_commands.dart';
+import 'completion.dart';
 import 'dialogs.dart';
 import 'editor_controller.dart';
 import 'find_bar.dart';
 import 'notes_dialog.dart';
 import 'shortcuts.dart';
 import 'stats_dialog.dart';
+import 'suggestion_controller.dart';
+import 'suggestion_popup.dart';
 import 'toolbar_menu.dart';
 
 const Duration noticeDuration = Duration(seconds: 4);
@@ -76,6 +79,8 @@ class _EditorScreenState extends State<EditorScreen> {
   final FocusModeController _focus = FocusModeController();
   final FocusNode _documentFocus = FocusNode();
   String _lastText = '';
+  TextSelection _lastSelection = const TextSelection.collapsed(offset: -1);
+  final SuggestionController _suggestions = SuggestionController();
   String _lastTitle = '';
   bool _closing = false;
   final GlobalKey<FindBarState> _findBar = GlobalKey<FindBarState>();
@@ -92,6 +97,7 @@ class _EditorScreenState extends State<EditorScreen> {
     _editor.text.addListener(_onTextChanged);
     _focus.addListener(_onChanged);
     _documentFocus.addListener(_onChanged);
+    _documentFocus.addListener(_onDocumentFocusChanged);
     if (WindowControls.available) {
       WindowControls.onCloseRequested(_requestClose);
     }
@@ -112,6 +118,7 @@ class _EditorScreenState extends State<EditorScreen> {
     }
     _noticeTimer?.cancel();
     _editor.dispose();
+    _suggestions.dispose();
     _focus.dispose();
     _documentFocus.dispose();
     super.dispose();
@@ -220,12 +227,50 @@ class _EditorScreenState extends State<EditorScreen> {
 
   void _onTextChanged() {
     final String text = _editor.text.text;
+    final TextSelection selection = _editor.text.selection;
     if (text != _lastText) {
       _lastText = text;
       _focus.startWriting();
+      _suggestions.show(_documentFocus.hasFocus ? _editor.suggestions() : null);
     } else {
       _focus.stopWriting();
+      if (selection != _lastSelection) {
+        _suggestions.hide();
+      }
     }
+    _lastSelection = selection;
+  }
+
+  void _onDocumentFocusChanged() {
+    if (!_documentFocus.hasFocus) {
+      _suggestions.hide();
+    }
+  }
+
+  void _acceptSuggestion(int index) {
+    final CompletionSession? session = _suggestions.sessionAt(index);
+    if (session != null) {
+      _editor.applyCompletion(session);
+      _suggestions.hide();
+      revealCaret(_documentFocus);
+    }
+  }
+
+  bool _handleSuggestionKey(LogicalKeyboardKey key) {
+    if (!_suggestions.visible) {
+      return false;
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _suggestions.move(1);
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      _suggestions.move(-1);
+    } else if (key == LogicalKeyboardKey.tab ||
+        (key == LogicalKeyboardKey.enter && _suggestions.navigated)) {
+      _acceptSuggestion(_suggestions.highlighted);
+    } else {
+      return false;
+    }
+    return true;
   }
 
   void _onPointerMoved(PointerHoverEvent event) {
@@ -406,11 +451,16 @@ class _EditorScreenState extends State<EditorScreen> {
         !HardwareKeyboard.instance.isAltPressed &&
         !HardwareKeyboard.instance.isMetaPressed &&
         !HardwareKeyboard.instance.isShiftPressed;
+    if (event is KeyUpEvent || !plain || !_documentFocus.hasFocus) {
+      return KeyEventResult.ignored;
+    }
+    if (_handleSuggestionKey(event.logicalKey)) {
+      return KeyEventResult.handled;
+    }
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.tab &&
-        plain &&
-        _documentFocus.hasFocus &&
         _editor.complete()) {
+      _suggestions.hide();
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -503,6 +553,10 @@ class _EditorScreenState extends State<EditorScreen> {
   }
 
   void _onEscape() {
+    if (_suggestions.visible) {
+      _suggestions.hide();
+      return;
+    }
     if (_findQuery != null) {
       _closeFind();
       return;
@@ -722,12 +776,27 @@ class _EditorScreenState extends State<EditorScreen> {
                             child: Stack(
                               children: <Widget>[
                                 Positioned.fill(
-                                  child: MaunaDocumentCanvas(
-                                    key: ValueKey<int>(_editor.loadCount),
-                                    controller: _editor.text,
-                                    focusNode: _documentFocus,
-                                    placeholder: l10n.documentPlaceholder,
-                                    autofocus: true,
+                                  child:
+                                      NotificationListener<ScrollNotification>(
+                                        onNotification:
+                                            (ScrollNotification notification) {
+                                              _suggestions.reposition();
+                                              return false;
+                                            },
+                                        child: MaunaDocumentCanvas(
+                                          key: ValueKey<int>(_editor.loadCount),
+                                          controller: _editor.text,
+                                          focusNode: _documentFocus,
+                                          placeholder: l10n.documentPlaceholder,
+                                          autofocus: true,
+                                        ),
+                                      ),
+                                ),
+                                Positioned.fill(
+                                  child: SuggestionLayer(
+                                    suggestions: _suggestions,
+                                    documentFocus: _documentFocus,
+                                    onSelected: _acceptSuggestion,
                                   ),
                                 ),
                                 if (_findQuery case final String query)

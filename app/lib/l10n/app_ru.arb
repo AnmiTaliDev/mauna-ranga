@@ -143,5 +143,9 @@
   "percentValue": "{value} %",
   "settingsAutosave": "Автосохранение",
   "settingsAutosaveDescription": "Записывать изменения в открытый файл через две секунды после последней правки. Новый документ в первый раз сохраняется вручную.",
-  "autosaveFailed": "Автосохранение не удалось: {reason}"
+  "autosaveFailed": "Автосохранение не удалось: {reason}",
+  "menuCut": "Вырезать",
+  "menuCopy": "Копировать",
+  "menuPaste": "Вставить",
+  "menuSelectAll": "Выделить всё"
 }

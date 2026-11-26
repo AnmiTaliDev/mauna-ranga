@@ -961,6 +961,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Autosave failed: {reason}'**
   String autosaveFailed(String reason);
+
+  /// No description provided for @menuCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get menuCut;
+
+  /// No description provided for @menuCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get menuCopy;
+
+  /// No description provided for @menuPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get menuPaste;
+
+  /// No description provided for @menuSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get menuSelectAll;
 }
 
 class _AppLocalizationsDelegate

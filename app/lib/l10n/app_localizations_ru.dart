@@ -490,4 +490,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String autosaveFailed(String reason) {
     return 'Автосохранение не удалось: $reason';
   }
+
+  @override
+  String get menuCut => 'Вырезать';
+
+  @override
+  String get menuCopy => 'Копировать';
+
+  @override
+  String get menuPaste => 'Вставить';
+
+  @override
+  String get menuSelectAll => 'Выделить всё';
 }

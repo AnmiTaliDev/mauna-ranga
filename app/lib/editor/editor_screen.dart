@@ -880,6 +880,13 @@ class _EditorScreenState extends State<EditorScreen> {
                                           focusNode: _documentFocus,
                                           placeholder: l10n.documentPlaceholder,
                                           autofocus: true,
+                                          contextMenuLabels:
+                                              MaunaContextMenuLabels(
+                                                cut: l10n.menuCut,
+                                                copy: l10n.menuCopy,
+                                                paste: l10n.menuPaste,
+                                                selectAll: l10n.menuSelectAll,
+                                              ),
                                         ),
                                       ),
                                 ),

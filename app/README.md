@@ -79,6 +79,8 @@ On Linux the system window frame is off and the app draws its own title bar: the
 
 A new document, opening a file, opening a recent file and importing FDX ask to save, discard or cancel when the current document has unsaved changes.
 
+A right click in the document opens a menu with cut, copy, paste and select all.
+
 Files are opened, saved and exported through the system file dialog. After an export the status bar names the written file for four seconds. Errors are shown in a `MaunaDialog`.
 
 ## Settings

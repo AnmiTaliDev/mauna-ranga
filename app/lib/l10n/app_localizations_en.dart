@@ -488,4 +488,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String autosaveFailed(String reason) {
     return 'Autosave failed: $reason';
   }
+
+  @override
+  String get menuCut => 'Cut';
+
+  @override
+  String get menuCopy => 'Copy';
+
+  @override
+  String get menuPaste => 'Paste';
+
+  @override
+  String get menuSelectAll => 'Select all';
 }

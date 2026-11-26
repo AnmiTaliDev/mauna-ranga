@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mauna_ranga/editor/editor_controller.dart';
@@ -134,6 +135,21 @@ void main() {
     expect(find.text('Файл'), findsNothing);
     final String saved = File('${dir.path}/settings.json').readAsStringSync();
     expect(saved, contains('"language": "english"'));
+  });
+
+  testWidgets('the context menu of the document is translated', (
+    WidgetTester tester,
+  ) async {
+    await start(tester, const AppSettings(language: AppLanguage.russian));
+    await tester.enterText(find.byType(EditableText).first, 'Text');
+    await settle(tester);
+    await tester.tapAt(
+      tester.getCenter(find.byType(EditableText).first),
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await settle(tester);
+    expect(find.text('Выделить всё'), findsOneWidget);
   });
 
   testWidgets('the generated localizations expose both locales', (

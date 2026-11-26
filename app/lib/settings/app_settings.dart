@@ -238,14 +238,11 @@ class AppSettings {
   }
 
   MaunaThemeData theme() {
-    final Color accentColor = preset.isLight
-        ? accent.value.light
-        : accent.value.dark;
     final MaunaThemeData base = switch (preset) {
-      ThemePreset.paper => MaunaThemeData.light(accent: accentColor),
-      ThemePreset.sepia => MaunaThemeData.sepia(accent: accentColor),
-      ThemePreset.ink => MaunaThemeData.dark(accent: accentColor),
-      ThemePreset.midnight => MaunaThemeData.midnight(accent: accentColor),
+      ThemePreset.paper => MaunaThemeData.light(accent: accent.value),
+      ThemePreset.sepia => MaunaThemeData.sepia(accent: accent.value),
+      ThemePreset.ink => MaunaThemeData.dark(accent: accent.value),
+      ThemePreset.midnight => MaunaThemeData.midnight(accent: accent.value),
     };
     return base.copyWith(
       fontDoc: font.family,

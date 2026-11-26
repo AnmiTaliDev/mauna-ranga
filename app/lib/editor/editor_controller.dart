@@ -200,47 +200,71 @@ class EditorController extends ChangeNotifier {
     return documentCharacterStats(handle: _handle!);
   }
 
-  bool complete() {
+  CompletionSession? suggestions() {
     final TextSelection selection = text.selection;
     final String source = text.text;
     if (!selection.isValid || !selection.isCollapsed) {
-      return false;
+      return null;
     }
     final int caret = selection.baseOffset;
     if (caret == 0 || (caret < source.length && source[caret] != '\n')) {
-      return false;
+      return null;
     }
     final int lineStart = source.lastIndexOf('\n', caret - 1) + 1;
     if (lineStart > 1 && source[lineStart - 2] != '\n') {
+      return null;
+    }
+    final List<String> matches = lineSuggestions(
+      source.substring(lineStart, caret),
+      source,
+      text.elements,
+      lineStart,
+    );
+    return matches.isEmpty ? null : CompletionSession(lineStart, matches, 0);
+  }
+
+  bool complete() {
+    final CompletionSession? session = _nextCycle() ?? suggestions();
+    if (session == null) {
       return false;
     }
-    final String line = source.substring(lineStart, caret);
+    applyCompletion(session);
+    return true;
+  }
+
+  CompletionSession? _nextCycle() {
     final CompletionSession? previous = _completion;
-    final List<String> matches;
-    final int index;
-    if (previous != null &&
-        previous.lineStart == lineStart &&
-        previous.matches[previous.index] == line) {
-      matches = previous.matches;
-      index = (previous.index + 1) % matches.length;
-    } else {
-      matches = completionMatches(
-        line,
-        completionCandidates(source, text.elements, lineStart),
-      );
-      if (matches.isEmpty) {
-        return false;
-      }
-      index = 0;
+    final TextSelection selection = text.selection;
+    if (previous == null || !selection.isValid || !selection.isCollapsed) {
+      return null;
     }
-    _completion = CompletionSession(lineStart, matches, index);
+    final String applied = previous.matches[previous.index];
+    final int end = previous.lineStart + applied.length;
+    if (selection.baseOffset != end ||
+        end > text.text.length ||
+        text.text.substring(previous.lineStart, end) != applied) {
+      return null;
+    }
+    return CompletionSession(
+      previous.lineStart,
+      previous.matches,
+      (previous.index + 1) % previous.matches.length,
+    );
+  }
+
+  void applyCompletion(CompletionSession session) {
+    final String match = session.matches[session.index];
+    _completion = session;
     text.value = TextEditingValue(
-      text: source.replaceRange(lineStart, caret, matches[index]),
+      text: text.text.replaceRange(
+        session.lineStart,
+        text.selection.baseOffset,
+        match,
+      ),
       selection: TextSelection.collapsed(
-        offset: lineStart + matches[index].length,
+        offset: session.lineStart + match.length,
       ),
     );
-    return true;
   }
 
   void moveCurrentScene(int direction) {

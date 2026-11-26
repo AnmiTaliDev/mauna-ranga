@@ -53,7 +53,7 @@ Shortcuts (on macOS, Cmd replaces Ctrl):
 
 A path passed on the command line is opened at start.
 
-Tab completes only on a line that follows a blank line and holds no lowercase letters, or starts with a scene prefix such as `INT.`. Candidates come from the character names and scene locations already in the document, most frequent first. Pressing Tab again cycles through the matches.
+Tab completes only on a line that follows a blank line and holds no lowercase letters, or starts with a scene prefix such as `INT.`. Candidates come from the character names and scene locations already in the document, most frequent first. After ` - ` in a scene heading the times of day are offered, those already used first. From two typed letters the built-in scene prefixes and transitions are offered too. Pressing Tab again cycles through the matches.
 
 Find and replace opens as a bar over the document. It highlights every match, shows the position of the current one and has a whole word switch. Enter goes to the next match, Shift+Enter to the previous one, Escape closes the bar. It ignores case. With whole word on, replacing `ST` with `STEEL` leaves `STELLA` alone. Replace all renames a character in the whole text. Statistics lists the speeches and dialogue words of every character. Notes lists every `[[note]]` of the document with its scene, and choosing one moves the caret there.
 

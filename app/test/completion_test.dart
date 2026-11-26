@@ -41,6 +41,21 @@ void main() {
     editor.dispose();
   });
 
+  test('suggestions offer scene prefixes, times and transitions', () async {
+    final EditorController prefix = await editorAt('EX');
+    expect(prefix.suggestions()!.matches, contains('EXT. '));
+    prefix.dispose();
+    final EditorController time = await editorAt('INT. CELLAR - ');
+    expect(time.suggestions()!.matches.take(2), <String>[
+      'INT. CELLAR - DAY',
+      'INT. CELLAR - NIGHT',
+    ]);
+    time.dispose();
+    final EditorController transition = await editorAt('CU');
+    expect(transition.suggestions()!.matches, <String>['CUT TO:']);
+    transition.dispose();
+  });
+
   test('Tab does nothing on ordinary lines', () async {
     final EditorController editor = await editorAt('She');
     expect(editor.complete(), isFalse);

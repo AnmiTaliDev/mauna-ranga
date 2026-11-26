@@ -770,18 +770,6 @@ abstract class AppLocalizations {
   /// **'{value} min'**
   String minutesValue(double value);
 
-  /// No description provided for @on.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get on;
-
-  /// No description provided for @off.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get off;
-
   /// No description provided for @settingsDim.
   ///
   /// In en, this message translates to:

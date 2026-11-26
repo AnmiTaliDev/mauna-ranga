@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mauna/mauna.dart';
 import 'package:mauna_ranga/main.dart';
 import 'package:mauna_ranga/settings/app_settings.dart';
 import 'package:mauna_ranga/settings/settings_store.dart';
@@ -39,22 +40,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Document'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('PDF WATERMARK'), findsOneWidget);
+    expect(find.text('PDF watermark'), findsOneWidget);
 
     await tester.enterText(find.byType(EditableText).at(1), 'DRAFT');
     await tester.pump();
-    await tester.ensureVisible(find.text('PDF TITLE PAGE'));
-    await tester.tap(
-      find.descendant(
-        of: find
-            .ancestor(
-              of: find.text('PDF TITLE PAGE'),
-              matching: find.byType(Column),
-            )
-            .first,
-        matching: find.text('Off'),
-      ),
+    final Finder titlePage = find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is MaunaSwitch && widget.label == 'PDF title page',
     );
+    await tester.ensureVisible(titlePage);
+    await tester.pump();
+    await tester.tap(titlePage);
     await settle(tester);
     await tester.ensureVisible(find.text('A4'));
     await tester.tap(find.text('A4'));

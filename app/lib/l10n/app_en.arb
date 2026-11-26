@@ -190,8 +190,6 @@
       }
     }
   },
-  "on": "On",
-  "off": "Off",
   "settingsDim": "Dim panels while typing",
   "settingsDimDescription": "Toolbar, sidebar and status bar lose contrast while you type and return when the pointer moves.",
   "aboutDescription": "Version 0.1.0. Fountain screenplay editor.",

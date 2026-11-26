@@ -376,12 +376,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get on => 'On';
-
-  @override
-  String get off => 'Off';
-
-  @override
   String get settingsDim => 'Dim panels while typing';
 
   @override

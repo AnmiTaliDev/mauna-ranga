@@ -4,13 +4,12 @@ import 'package:mauna/mauna.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../widgets/app_dialog.dart';
-import '../widgets/dialog_text_field.dart';
 import 'app_settings.dart';
 
-const double settingsBodyHeight = 360;
-const double settingsNavWidth = 140;
-const double swatchSize = 16;
-const int textScaleColumns = 4;
+const double settingsBodyHeight = 440;
+const double settingsNavWidth = 150;
+const double previewHeight = 44;
+const double accentSize = 20;
 const List<double> minutesPerPageChoices = <double>[0.75, 1.0, 1.25, 1.5];
 const String fontSample = 'INT. HOUSE - DAY';
 
@@ -89,17 +88,30 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   setState(() => _section = _Section.values[index]),
             ),
             Expanded(
-              child: ColoredBox(
-                color: theme.bgCanvas,
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(theme.spacing.md),
-                  child: _panel(),
-                ),
+              child: SingleChildScrollView(
+                key: ValueKey<_Section>(_section),
+                padding: EdgeInsets.all(theme.spacing.lg),
+                child: _panel(),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: MaunaThemeData.of(context).spacing.lg,
+      children: children,
     );
   }
 }
@@ -115,71 +127,180 @@ class _AppearancePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final MaunaThemeData theme = MaunaThemeData.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.spacing.lg,
+    return _Panel(
       children: <Widget>[
-        _Group(
-          label: l10n.settingsTheme,
-          child: _Grid(
-            children: <Widget>[
-              for (final ThemePreset preset in ThemePreset.values)
-                _ChoiceTile(
-                  selected: settings.preset == preset,
-                  onTap: () => onChanged(settings.copyWith(preset: preset)),
-                  builder: (bool strong) => _SwatchLabel(
-                    color: settings.copyWith(preset: preset).theme().bgCanvas,
-                    label: preset.label(l10n),
-                    detail: preset.tone(l10n),
-                    strong: strong,
-                  ),
-                ),
-            ],
-          ),
+        MaunaFormSection(
+          title: l10n.settingsTheme,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.all(theme.spacing.md),
+              child: Row(
+                spacing: theme.spacing.md,
+                children: <Widget>[
+                  for (final ThemePreset preset in ThemePreset.values)
+                    Expanded(
+                      child: _ThemeTile(
+                        preview: settings.copyWith(preset: preset).theme(),
+                        label: preset.label(l10n),
+                        selected: settings.preset == preset,
+                        onTap: () =>
+                            onChanged(settings.copyWith(preset: preset)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
-        _Group(
-          label: l10n.settingsTextSize,
-          description: l10n.settingsTextSizeDescription,
-          child: _Grid(
-            columns: textScaleColumns,
-            children: <Widget>[
-              for (final double scale in textScales)
-                _ChoiceTile(
-                  selected: settings.textScale == scale,
-                  onTap: () => onChanged(settings.copyWith(textScale: scale)),
-                  builder: (bool strong) => _CenteredLabel(
-                    label: l10n.percentValue((scale * 100).round()),
-                    strong: strong,
-                    selected: settings.textScale == scale,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        _Group(
-          label: l10n.settingsAccent,
-          child: _Grid(
-            children: <Widget>[
-              for (final AccentChoice accent in AccentChoice.values)
-                _ChoiceTile(
-                  selected: settings.accent == accent,
-                  onTap: () => onChanged(settings.copyWith(accent: accent)),
-                  builder: (bool strong) {
-                    final Color color = settings.preset.isLight
-                        ? accent.value.light
-                        : accent.value.dark;
-                    return _SwatchLabel(
-                      color: color,
+        MaunaFormSection(
+          children: <Widget>[
+            MaunaFormRow(
+              label: l10n.settingsAccent,
+              description: settings.accent.label(l10n),
+              control: Row(
+                spacing: theme.spacing.sm,
+                children: <Widget>[
+                  for (final AccentChoice accent in AccentChoice.values)
+                    _AccentDot(
+                      color: accent.value.fill,
                       label: accent.label(l10n),
-                      detail: _hex(color),
-                      strong: strong,
-                    );
-                  },
-                ),
-            ],
-          ),
+                      selected: settings.accent == accent,
+                      onTap: () => onChanged(settings.copyWith(accent: accent)),
+                    ),
+                ],
+              ),
+            ),
+            MaunaFormRow(
+              label: l10n.settingsTextSize,
+              description: l10n.settingsTextSizeDescription,
+              below: MaunaSegmentedControl<double>(
+                segments: <double, String>{
+                  for (final double scale in textScales)
+                    scale: l10n.percentValue((scale * 100).round()),
+                },
+                selected: settings.textScale,
+                onChanged: (double scale) =>
+                    onChanged(settings.copyWith(textScale: scale)),
+              ),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile({
+    required this.preview,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final MaunaThemeData preview;
+
+  final String label;
+
+  final bool selected;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final MaunaThemeData theme = MaunaThemeData.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: MaunaPressable(
+        onPressed: onTap,
+        builder: (BuildContext context, bool hovered, bool focused) {
+          return Column(
+            spacing: theme.spacing.xs,
+            children: <Widget>[
+              MaunaFocusRing(
+                visible: selected || focused,
+                radius: theme.radiusSm,
+                child: Container(
+                  height: previewHeight,
+                  decoration: BoxDecoration(
+                    color: preview.bgCanvas,
+                    borderRadius: BorderRadius.circular(theme.radiusSm),
+                    border: Border.all(
+                      color: theme.line,
+                      width: theme.metrics.borderWidth,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Aa',
+                    style: preview.uiStyle.copyWith(
+                      fontSize: preview.typeScale.heading,
+                    ),
+                  ),
+                ),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                style: theme.uiStyle.copyWith(
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _AccentDot extends StatelessWidget {
+  const _AccentDot({
+    required this.color,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Color color;
+
+  final String label;
+
+  final bool selected;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final MaunaThemeData theme = MaunaThemeData.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: MaunaPressable(
+        onPressed: onTap,
+        builder: (BuildContext context, bool hovered, bool focused) {
+          return MaunaFocusRing(
+            visible: focused,
+            radius: accentSize / 2,
+            child: Container(
+              width: accentSize,
+              height: accentSize,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: selected
+                  ? Center(
+                      child: MaunaIcon(
+                        MaunaGlyphs.check(),
+                        color: theme.textOnAccent,
+                        size: theme.metrics.smallIconSize,
+                      ),
+                    )
+                  : null,
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -193,126 +314,165 @@ class _DocumentPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.spacing.lg,
+    return _Panel(
       children: <Widget>[
-        _Group(
-          label: l10n.settingsFont,
-          description: l10n.settingsFontDescription,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: theme.spacing.xs,
-            children: <Widget>[
-              for (final DocumentFont font in DocumentFont.values)
-                _ChoiceTile(
-                  selected: settings.font == font,
-                  onTap: () => onChanged(settings.copyWith(font: font)),
-                  builder: (bool strong) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        fontSample,
-                        style: theme.docStyle.copyWith(
-                          fontFamily: font.family,
-                          color: strong
-                              ? theme.textPrimary
-                              : theme.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        '${font.family} · ${font.coverage(l10n)}',
-                        style: theme.captionStyle,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+        MaunaFormSection(
+          title: l10n.settingsFont,
+          footer: l10n.settingsFontDescription,
+          children: <Widget>[
+            for (final DocumentFont font in DocumentFont.values)
+              _FontRow(
+                font: font,
+                selected: settings.font == font,
+                onTap: () => onChanged(settings.copyWith(font: font)),
+              ),
+          ],
         ),
-        _Group(
-          label: l10n.settingsPdfTitlePage,
-          description: l10n.settingsPdfTitlePageDescription,
-          child: _OnOff(
-            value: settings.pdfTitlePage,
-            onChanged: (bool value) =>
-                onChanged(settings.copyWith(pdfTitlePage: value)),
-          ),
+        MaunaFormSection(
+          children: <Widget>[
+            _SwitchRow(
+              label: l10n.settingsPdfTitlePage,
+              description: l10n.settingsPdfTitlePageDescription,
+              value: settings.pdfTitlePage,
+              onChanged: (bool value) =>
+                  onChanged(settings.copyWith(pdfTitlePage: value)),
+            ),
+            _SwitchRow(
+              label: l10n.settingsPdfPageNumbers,
+              description: l10n.settingsPdfPageNumbersDescription,
+              value: settings.pdfPageNumbers,
+              onChanged: (bool value) =>
+                  onChanged(settings.copyWith(pdfPageNumbers: value)),
+            ),
+            _SwitchRow(
+              label: l10n.settingsPdfNotesPage,
+              description: l10n.settingsPdfNotesPageDescription,
+              value: settings.pdfNotesPage,
+              onChanged: (bool value) =>
+                  onChanged(settings.copyWith(pdfNotesPage: value)),
+            ),
+            MaunaFormRow(
+              label: l10n.settingsPdfWatermark,
+              description: l10n.settingsPdfWatermarkDescription,
+              below: _WatermarkField(
+                text: settings.pdfWatermark,
+                onChanged: (String value) =>
+                    onChanged(settings.copyWith(pdfWatermark: value)),
+              ),
+            ),
+          ],
         ),
-        _Group(
-          label: l10n.settingsPdfPageNumbers,
-          description: l10n.settingsPdfPageNumbersDescription,
-          child: _OnOff(
-            value: settings.pdfPageNumbers,
-            onChanged: (bool value) =>
-                onChanged(settings.copyWith(pdfPageNumbers: value)),
-          ),
-        ),
-        _Group(
-          label: l10n.settingsPdfNotesPage,
-          description: l10n.settingsPdfNotesPageDescription,
-          child: _OnOff(
-            value: settings.pdfNotesPage,
-            onChanged: (bool value) =>
-                onChanged(settings.copyWith(pdfNotesPage: value)),
-          ),
-        ),
-        _Group(
-          label: l10n.settingsPdfWatermark,
-          description: l10n.settingsPdfWatermarkDescription,
-          child: _WatermarkField(
-            text: settings.pdfWatermark,
-            onChanged: (String value) =>
-                onChanged(settings.copyWith(pdfWatermark: value)),
-          ),
-        ),
-        _Group(
-          label: l10n.paperSize,
-          description: l10n.paperSizeDescription,
-          child: _Grid(
-            children: <Widget>[
-              for (final PaperChoice paper in PaperChoice.values)
-                _ChoiceTile(
-                  selected: settings.paper == paper,
-                  onTap: () => onChanged(settings.copyWith(paper: paper)),
-                  builder: (bool strong) => _CenteredLabel(
-                    label: paper.label(l10n),
-                    strong: strong,
-                    selected: settings.paper == paper,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        _Group(
-          label: l10n.settingsRuntime,
-          description: l10n.settingsRuntimeDescription,
-          child: _Grid(
-            columns: minutesPerPageChoices.length,
-            children: <Widget>[
-              for (final double minutes in minutesPerPageChoices)
-                _ChoiceTile(
-                  selected: settings.minutesPerPage == minutes,
-                  onTap: () =>
-                      onChanged(settings.copyWith(minutesPerPage: minutes)),
-                  builder: (bool strong) => _CenteredLabel(
-                    label: l10n.minutesValue(minutes),
-                    strong: strong,
-                    selected: settings.minutesPerPage == minutes,
-                  ),
-                ),
-            ],
-          ),
+        MaunaFormSection(
+          children: <Widget>[
+            MaunaFormRow(
+              label: l10n.paperSize,
+              description: l10n.paperSizeDescription,
+              below: MaunaSegmentedControl<PaperChoice>(
+                segments: <PaperChoice, String>{
+                  for (final PaperChoice paper in PaperChoice.values)
+                    paper: paper.label(l10n),
+                },
+                selected: settings.paper,
+                onChanged: (PaperChoice paper) =>
+                    onChanged(settings.copyWith(paper: paper)),
+              ),
+            ),
+            MaunaFormRow(
+              label: l10n.settingsRuntime,
+              description: l10n.settingsRuntimeDescription,
+              below: MaunaSegmentedControl<double>(
+                segments: <double, String>{
+                  for (final double minutes in minutesPerPageChoices)
+                    minutes: l10n.minutesValue(minutes),
+                },
+                selected: settings.minutesPerPage,
+                onChanged: (double minutes) =>
+                    onChanged(settings.copyWith(minutesPerPage: minutes)),
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _OnOff extends StatelessWidget {
-  const _OnOff({required this.value, required this.onChanged});
+class _FontRow extends StatelessWidget {
+  const _FontRow({
+    required this.font,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final DocumentFont font;
+
+  final bool selected;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final MaunaThemeData theme = MaunaThemeData.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: MaunaPressable(
+        onPressed: onTap,
+        builder: (BuildContext context, bool hovered, bool focused) {
+          return ColoredBox(
+            color: hovered || focused
+                ? theme.fill
+                : theme.fill.withValues(alpha: 0),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: theme.spacing.md,
+                vertical: theme.spacing.sm,
+              ),
+              child: Row(
+                spacing: theme.spacing.lg,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          fontSample,
+                          style: theme.docStyle.copyWith(
+                            fontFamily: font.family,
+                          ),
+                        ),
+                        Text(
+                          '${font.family} · ${font.coverage(l10n)}',
+                          style: theme.captionStyle,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (selected)
+                    MaunaIcon(MaunaGlyphs.check(), color: theme.accent),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.description,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+
+  final String description;
 
   final bool value;
 
@@ -320,20 +480,10 @@ class _OnOff extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return _Grid(
-      children: <Widget>[
-        for (final bool choice in <bool>[true, false])
-          _ChoiceTile(
-            selected: value == choice,
-            onTap: () => onChanged(choice),
-            builder: (bool strong) => _CenteredLabel(
-              label: choice ? l10n.on : l10n.off,
-              strong: strong,
-              selected: value == choice,
-            ),
-          ),
-      ],
+    return MaunaFormRow(
+      label: label,
+      description: description,
+      control: MaunaSwitch(label: label, value: value, onChanged: onChanged),
     );
   }
 }
@@ -364,7 +514,7 @@ class _WatermarkFieldState extends State<_WatermarkField> {
 
   @override
   Widget build(BuildContext context) {
-    return DialogTextField(
+    return MaunaTextField(
       controller: _controller,
       focusNode: _focusNode,
       placeholder: AppLocalizations.of(context).watermarkPlaceholder,
@@ -383,66 +533,49 @@ class _EditorPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.spacing.lg,
+    return _Panel(
       children: <Widget>[
-        _Group(
-          label: l10n.settingsLanguage,
-          description: l10n.settingsLanguageDescription,
-          child: _Grid(
-            columns: AppLanguage.values.length,
-            children: <Widget>[
-              for (final AppLanguage language in AppLanguage.values)
-                _ChoiceTile(
-                  selected: settings.language == language,
-                  onTap: () => onChanged(settings.copyWith(language: language)),
-                  builder: (bool strong) => _CenteredLabel(
-                    label: language.label(l10n),
-                    strong: strong,
-                    selected: settings.language == language,
-                  ),
-                ),
-            ],
-          ),
+        MaunaFormSection(
+          children: <Widget>[
+            MaunaFormRow(
+              label: l10n.settingsLanguage,
+              description: l10n.settingsLanguageDescription,
+              below: MaunaSegmentedControl<AppLanguage>(
+                segments: <AppLanguage, String>{
+                  for (final AppLanguage language in AppLanguage.values)
+                    language: language.label(l10n),
+                },
+                selected: settings.language,
+                onChanged: (AppLanguage language) =>
+                    onChanged(settings.copyWith(language: language)),
+              ),
+            ),
+          ],
         ),
-        _Group(
-          label: l10n.settingsSmartTyping,
-          description: l10n.settingsSmartTypingDescription,
-          child: _OnOff(
-            value: settings.smartTyping,
-            onChanged: (bool value) =>
-                onChanged(settings.copyWith(smartTyping: value)),
-          ),
-        ),
-        _Group(
-          label: l10n.settingsAutosave,
-          description: l10n.settingsAutosaveDescription,
-          child: _OnOff(
-            value: settings.autosave,
-            onChanged: (bool value) =>
-                onChanged(settings.copyWith(autosave: value)),
-          ),
-        ),
-        _Group(
-          label: l10n.settingsDim,
-          description: l10n.settingsDimDescription,
-          child: _Grid(
-            children: <Widget>[
-              for (final bool value in <bool>[true, false])
-                _ChoiceTile(
-                  selected: settings.dimWhileTyping == value,
-                  onTap: () =>
-                      onChanged(settings.copyWith(dimWhileTyping: value)),
-                  builder: (bool strong) => _CenteredLabel(
-                    label: value ? l10n.on : l10n.off,
-                    strong: strong,
-                    selected: settings.dimWhileTyping == value,
-                  ),
-                ),
-            ],
-          ),
+        MaunaFormSection(
+          children: <Widget>[
+            _SwitchRow(
+              label: l10n.settingsSmartTyping,
+              description: l10n.settingsSmartTypingDescription,
+              value: settings.smartTyping,
+              onChanged: (bool value) =>
+                  onChanged(settings.copyWith(smartTyping: value)),
+            ),
+            _SwitchRow(
+              label: l10n.settingsAutosave,
+              description: l10n.settingsAutosaveDescription,
+              value: settings.autosave,
+              onChanged: (bool value) =>
+                  onChanged(settings.copyWith(autosave: value)),
+            ),
+            _SwitchRow(
+              label: l10n.settingsDim,
+              description: l10n.settingsDimDescription,
+              value: settings.dimWhileTyping,
+              onChanged: (bool value) =>
+                  onChanged(settings.copyWith(dimWhileTyping: value)),
+            ),
+          ],
         ),
       ],
     );
@@ -454,236 +587,26 @@ class _AboutPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.spacing.lg,
+    return _Panel(
       children: <Widget>[
-        _Group(
-          label: l10n.appTitle,
-          child: Text(l10n.aboutDescription, style: theme.uiStyle),
-        ),
-        _Group(
-          label: l10n.aboutComponents,
-          child: Text(l10n.aboutComponentsText, style: theme.uiStyle),
-        ),
-        _Group(
-          label: l10n.aboutLicense,
-          child: Text(l10n.aboutLicenseText, style: theme.uiStyle),
-        ),
-      ],
-    );
-  }
-}
-
-class _Group extends StatelessWidget {
-  const _Group({required this.label, required this.child, this.description});
-
-  final String label;
-
-  final String? description;
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    final String? description = this.description;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.spacing.xs,
-      children: <Widget>[
-        Text(label.toUpperCase(), style: theme.labelStyle),
-        if (description != null) Text(description, style: theme.captionStyle),
-        child,
-      ],
-    );
-  }
-}
-
-class _Grid extends StatelessWidget {
-  const _Grid({required this.children, this.columns = 2});
-
-  final List<Widget> children;
-
-  final int columns;
-
-  @override
-  Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: theme.spacing.xs,
-      children: <Widget>[
-        for (int row = 0; row < children.length; row += columns)
-          Row(
-            spacing: theme.spacing.xs,
-            children: <Widget>[
-              for (int i = row; i < row + columns; i++)
-                Expanded(
-                  child: i < children.length
-                      ? children[i]
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-class _SwatchLabel extends StatelessWidget {
-  const _SwatchLabel({
-    required this.color,
-    required this.label,
-    required this.detail,
-    required this.strong,
-  });
-
-  final Color color;
-
-  final String label;
-
-  final String detail;
-
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    return Row(
-      spacing: theme.spacing.sm,
-      children: <Widget>[
-        Container(
-          width: swatchSize,
-          height: swatchSize,
-          decoration: BoxDecoration(
-            color: color,
-            border: Border.all(
-              color: theme.line,
-              width: theme.metrics.borderWidth,
+        MaunaFormSection(
+          children: <Widget>[
+            MaunaFormRow(
+              label: l10n.appTitle,
+              description: l10n.aboutDescription,
             ),
-            borderRadius: BorderRadius.circular(theme.radiusSm),
-          ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label,
-                style: theme.captionStyle.copyWith(
-                  color: strong ? theme.textPrimary : theme.textSecondary,
-                ),
-              ),
-              Text(detail, style: theme.captionStyle),
-            ],
-          ),
+            MaunaFormRow(
+              label: l10n.aboutComponents,
+              description: l10n.aboutComponentsText,
+            ),
+            MaunaFormRow(
+              label: l10n.aboutLicense,
+              description: l10n.aboutLicenseText,
+            ),
+          ],
         ),
       ],
     );
   }
-}
-
-class _CenteredLabel extends StatelessWidget {
-  const _CenteredLabel({
-    required this.label,
-    required this.strong,
-    required this.selected,
-  });
-
-  final String label;
-
-  final bool strong;
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    return Center(
-      child: Text(
-        label,
-        style: theme.uiStyle.copyWith(
-          color: strong ? theme.textPrimary : theme.textSecondary,
-          fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-        ),
-      ),
-    );
-  }
-}
-
-class _ChoiceTile extends StatefulWidget {
-  const _ChoiceTile({
-    required this.selected,
-    required this.onTap,
-    required this.builder,
-  });
-
-  final bool selected;
-
-  final VoidCallback onTap;
-
-  final Widget Function(bool strong) builder;
-
-  @override
-  State<_ChoiceTile> createState() => _ChoiceTileState();
-}
-
-class _ChoiceTileState extends State<_ChoiceTile> {
-  bool _hovered = false;
-  bool _focused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final MaunaThemeData theme = MaunaThemeData.of(context);
-    final bool strong = widget.selected || _hovered || _focused;
-    final Color borderColor = widget.selected
-        ? theme.accent
-        : (_hovered || _focused)
-        ? theme.textSecondary
-        : theme.line;
-    return Semantics(
-      button: true,
-      selected: widget.selected,
-      child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (bool value) => setState(() => _hovered = value),
-        onShowFocusHighlight: (bool value) => setState(() => _focused = value),
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (ActivateIntent intent) => widget.onTap(),
-          ),
-        },
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: theme.motion.fast,
-            curve: MaunaMotion.fastCurve,
-            padding: EdgeInsets.symmetric(
-              horizontal: theme.spacing.sm,
-              vertical: theme.metrics.listItemPaddingY,
-            ),
-            decoration: BoxDecoration(
-              color: widget.selected ? theme.bgCanvas : theme.bgChrome,
-              border: Border.all(
-                color: borderColor,
-                width: widget.selected
-                    ? theme.metrics.focusRingWidth
-                    : theme.metrics.borderWidth,
-              ),
-              borderRadius: BorderRadius.circular(theme.radiusSm),
-            ),
-            child: widget.builder(strong),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-String _hex(Color color) {
-  final int rgb = color.toARGB32() & 0xFFFFFF;
-  return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
 }

@@ -378,12 +378,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get on => 'Вкл';
-
-  @override
-  String get off => 'Выкл';
-
-  @override
   String get settingsDim => 'Приглушать панели при наборе';
 
   @override

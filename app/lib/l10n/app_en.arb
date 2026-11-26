@@ -233,5 +233,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsSmartTyping": "Screenplay typing",
+  "settingsSmartTypingDescription": "Enter ends a block with a blank line and capitalizes scene headings and transitions. Tab on an empty line of a dialogue block adds a parenthetical."
 }

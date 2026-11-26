@@ -889,6 +889,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Matches: {total}'**
   String matchTotal(int total);
+
+  /// No description provided for @settingsSmartTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenplay typing'**
+  String get settingsSmartTyping;
+
+  /// No description provided for @settingsSmartTypingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter ends a block with a blank line and capitalizes scene headings and transitions. Tab on an empty line of a dialogue block adds a parenthetical.'**
+  String get settingsSmartTypingDescription;
 }
 
 class _AppLocalizationsDelegate

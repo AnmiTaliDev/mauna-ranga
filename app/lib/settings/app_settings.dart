@@ -54,6 +54,7 @@ class AppSettings {
     this.accent = AccentChoice.steelBlue,
     this.font = DocumentFont.courierPrime,
     this.dimWhileTyping = true,
+    this.smartTyping = true,
     this.minutesPerPage = 1.0,
     this.recentFiles = const <String>[],
     this.pdfTitlePage = true,
@@ -67,6 +68,7 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, Object?> json) {
     const AppSettings defaults = AppSettings();
     final Object? dim = json['dimWhileTyping'];
+    final Object? smart = json['smartTyping'];
     final Object? minutes = json['minutesPerPage'];
     final Object? recent = json['recentFiles'];
     final Object? titlePage = json['pdfTitlePage'];
@@ -84,6 +86,7 @@ class AppSettings {
       ),
       paper: _byName(PaperChoice.values, json['paper'], defaults.paper),
       dimWhileTyping: dim is bool ? dim : defaults.dimWhileTyping,
+      smartTyping: smart is bool ? smart : defaults.smartTyping,
       minutesPerPage: minutes is num && minutes > 0
           ? minutes.toDouble()
           : defaults.minutesPerPage,
@@ -107,6 +110,8 @@ class AppSettings {
 
   final bool dimWhileTyping;
 
+  final bool smartTyping;
+
   final double minutesPerPage;
 
   final List<String> recentFiles;
@@ -128,6 +133,7 @@ class AppSettings {
     AccentChoice? accent,
     DocumentFont? font,
     bool? dimWhileTyping,
+    bool? smartTyping,
     double? minutesPerPage,
     List<String>? recentFiles,
     bool? pdfTitlePage,
@@ -142,6 +148,7 @@ class AppSettings {
       accent: accent ?? this.accent,
       font: font ?? this.font,
       dimWhileTyping: dimWhileTyping ?? this.dimWhileTyping,
+      smartTyping: smartTyping ?? this.smartTyping,
       minutesPerPage: minutesPerPage ?? this.minutesPerPage,
       recentFiles: recentFiles ?? this.recentFiles,
       pdfTitlePage: pdfTitlePage ?? this.pdfTitlePage,
@@ -174,6 +181,7 @@ class AppSettings {
       'accent': accent.name,
       'font': font.name,
       'dimWhileTyping': dimWhileTyping,
+      'smartTyping': smartTyping,
       'minutesPerPage': minutesPerPage,
       'recentFiles': recentFiles,
       'pdfTitlePage': pdfTitlePage,

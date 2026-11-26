@@ -388,6 +388,15 @@ class _EditorPanel extends StatelessWidget {
           ),
         ),
         _Group(
+          label: l10n.settingsSmartTyping,
+          description: l10n.settingsSmartTypingDescription,
+          child: _OnOff(
+            value: settings.smartTyping,
+            onChanged: (bool value) =>
+                onChanged(settings.copyWith(smartTyping: value)),
+          ),
+        ),
+        _Group(
           label: l10n.settingsDim,
           description: l10n.settingsDimDescription,
           child: _Grid(

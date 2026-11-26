@@ -443,4 +443,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String matchTotal(int total) {
     return 'Matches: $total';
   }
+
+  @override
+  String get settingsSmartTyping => 'Screenplay typing';
+
+  @override
+  String get settingsSmartTypingDescription =>
+      'Enter ends a block with a blank line and capitalizes scene headings and transitions. Tab on an empty line of a dialogue block adds a parenthetical.';
 }

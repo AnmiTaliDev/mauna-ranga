@@ -445,4 +445,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String matchTotal(int total) {
     return 'Совпадений: $total';
   }
+
+  @override
+  String get settingsSmartTyping => 'Набор сценария';
+
+  @override
+  String get settingsSmartTypingDescription =>
+      'Enter завершает блок пустой строкой и пишет заголовки сцен и переходы заглавными. Tab на пустой строке внутри диалога добавляет ремарку.';
 }

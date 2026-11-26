@@ -23,6 +23,7 @@ import 'editor_controller.dart';
 import 'find_bar.dart';
 import 'notes_dialog.dart';
 import 'shortcuts.dart';
+import 'smart_typing.dart';
 import 'stats_dialog.dart';
 import 'suggestion_controller.dart';
 import 'suggestion_popup.dart';
@@ -463,7 +464,33 @@ class _EditorScreenState extends State<EditorScreen> {
       _suggestions.hide();
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    return _handleSmartKey(event.logicalKey)
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
+
+  bool _handleSmartKey(LogicalKeyboardKey key) {
+    final TextEditingValue value = _editor.text.value;
+    if (!widget.settings.smartTyping ||
+        (value.composing.isValid && !value.composing.isCollapsed)) {
+      return false;
+    }
+    final TextEditingValue? next;
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      next = smartEnter(value, _editor.text.elements);
+    } else if (key == LogicalKeyboardKey.tab) {
+      next = openParenthetical(value, _editor.text.elements);
+    } else {
+      return false;
+    }
+    if (next == null) {
+      return false;
+    }
+    _editor.text.value = next;
+    _suggestions.hide();
+    keepCaretVisible(_documentFocus);
+    return true;
   }
 
   Future<void> _exportHtml() async {

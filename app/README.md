@@ -48,7 +48,8 @@ Shortcuts (on macOS, Cmd replaces Ctrl):
 | Ctrl+, | Settings |
 | Ctrl+F | Find and replace |
 | Alt+Up, Alt+Down | Move the current scene up or down |
-| Tab | Complete the end of the line |
+| Tab | Complete the end of the line, or add a parenthetical in a dialogue block |
+| Enter, Shift+Enter | End a block, break a line inside it |
 | Ctrl+Shift+F, Escape | Enter and leave focus mode |
 
 A path passed on the command line is opened at start.
@@ -56,6 +57,8 @@ A path passed on the command line is opened at start.
 Tab completes only on a line that follows a blank line and holds no lowercase letters, or starts with a scene prefix such as `INT.`. Candidates come from the character names and scene locations already in the document, most frequent first. After ` - ` in a scene heading the times of day are offered, those already used first. From two typed letters the built-in scene prefixes and transitions are offered too. Pressing Tab again cycles through the matches.
 
 While typing, the matches are listed under the caret. Tab takes the highlighted one, the arrow keys move the highlight, Enter takes a match chosen with the arrows, and Escape closes the list.
+
+With screenplay typing on, Enter at the end of a scene heading, a transition, a dialogue line or a line of action with lowercase letters leaves one blank line, and scene headings and transitions are written in capitals. A line in capitals gets a plain line break, so dialogue can follow a character name. Enter inside the closing bracket of a parenthetical moves to the next line. Tab on an empty line after a character name or a dialogue line adds `()`. Shift+Enter always breaks the line.
 
 Find and replace opens as a bar over the document. It highlights every match, shows the position of the current one and has a whole word switch. Enter goes to the next match, Shift+Enter to the previous one, Escape closes the bar. It ignores case. With whole word on, replacing `ST` with `STEEL` leaves `STELLA` alone. Replace all renames a character in the whole text. Statistics lists the speeches and dialogue words of every character. Notes lists every `[[note]]` of the document with its scene, and choosing one moves the caret there.
 
@@ -83,6 +86,7 @@ Settings are stored in `$XDG_CONFIG_HOME/mauna-ranga/settings.json` (`~/.config/
 - Paper size: US Letter or A4, used for pagination, the page count and PDF and text export
 - Interface language
 - Dimming of the panels while typing
+- Screenplay typing on or off
 - PDF export: title page on or off, page numbers on or off, a notes page on or off, watermark text
 - The list of recent files
 

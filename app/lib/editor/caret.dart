@@ -7,6 +7,16 @@ EditableTextState? documentEditable(FocusNode focus) {
   return focus.context?.findAncestorStateOfType<EditableTextState>();
 }
 
+void keepCaretVisible(FocusNode focus) {
+  WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
+    final EditableTextState? editable = documentEditable(focus);
+    if (editable != null && editable.mounted) {
+      editable.bringIntoView(editable.textEditingValue.selection.extent);
+    }
+  });
+  WidgetsBinding.instance.ensureVisualUpdate();
+}
+
 void revealCaret(FocusNode focus) {
   WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
     final EditableTextState? editable = documentEditable(focus);

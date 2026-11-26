@@ -131,5 +131,7 @@
   "exportedFile": "Экспортирован файл {name}",
   "findPrevious": "Найти предыдущее",
   "matchPosition": "{current} из {total}",
-  "matchTotal": "Совпадений: {total}"
+  "matchTotal": "Совпадений: {total}",
+  "settingsSmartTyping": "Набор сценария",
+  "settingsSmartTypingDescription": "Enter завершает блок пустой строкой и пишет заголовки сцен и переходы заглавными. Tab на пустой строке внутри диалога добавляет ремарку."
 }

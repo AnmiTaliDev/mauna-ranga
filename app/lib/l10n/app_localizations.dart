@@ -907,6 +907,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On page {page}'**
   String statusCurrentPage(int page);
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @zoomReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual size'**
+  String get zoomReset;
+
+  /// No description provided for @settingsTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextSize;
+
+  /// No description provided for @settingsTextSizeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of the document text in the editor. Exports are not affected.'**
+  String get settingsTextSizeDescription;
+
+  /// No description provided for @percentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue(int value);
 }
 
 class _AppLocalizationsDelegate

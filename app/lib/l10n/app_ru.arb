@@ -134,5 +134,11 @@
   "matchTotal": "Совпадений: {total}",
   "settingsSmartTyping": "Набор сценария",
   "settingsSmartTypingDescription": "Enter завершает блок пустой строкой и пишет заголовки сцен и переходы заглавными. Tab на пустой строке внутри диалога добавляет ремарку.",
-  "statusCurrentPage": "Страница {page}"
+  "statusCurrentPage": "Страница {page}",
+  "zoomIn": "Увеличить текст",
+  "zoomOut": "Уменьшить текст",
+  "zoomReset": "Обычный размер",
+  "settingsTextSize": "Размер текста",
+  "settingsTextSizeDescription": "Размер текста документа в редакторе. На экспорт не влияет.",
+  "percentValue": "{value} %"
 }

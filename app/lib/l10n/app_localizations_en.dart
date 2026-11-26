@@ -455,4 +455,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusCurrentPage(int page) {
     return 'On page $page';
   }
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get zoomReset => 'Actual size';
+
+  @override
+  String get settingsTextSize => 'Text size';
+
+  @override
+  String get settingsTextSizeDescription =>
+      'Size of the document text in the editor. Exports are not affected.';
+
+  @override
+  String percentValue(int value) {
+    return '$value%';
+  }
 }

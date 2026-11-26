@@ -10,6 +10,7 @@ import 'app_settings.dart';
 const double settingsBodyHeight = 360;
 const double settingsNavWidth = 140;
 const double swatchSize = 16;
+const int textScaleColumns = 4;
 const List<double> minutesPerPageChoices = <double>[0.75, 1.0, 1.25, 1.5];
 const String fontSample = 'INT. HOUSE - DAY';
 
@@ -131,6 +132,25 @@ class _AppearancePanel extends StatelessWidget {
                     label: preset.label(l10n),
                     detail: preset.tone(l10n),
                     strong: strong,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        _Group(
+          label: l10n.settingsTextSize,
+          description: l10n.settingsTextSizeDescription,
+          child: _Grid(
+            columns: textScaleColumns,
+            children: <Widget>[
+              for (final double scale in textScales)
+                _ChoiceTile(
+                  selected: settings.textScale == scale,
+                  onTap: () => onChanged(settings.copyWith(textScale: scale)),
+                  builder: (bool strong) => _CenteredLabel(
+                    label: l10n.percentValue((scale * 100).round()),
+                    strong: strong,
+                    selected: settings.textScale == scale,
                   ),
                 ),
             ],

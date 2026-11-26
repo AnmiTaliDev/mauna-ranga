@@ -516,6 +516,20 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
+  void _zoom(int steps) {
+    widget.onSettingsChanged(widget.settings.zoomed(steps));
+  }
+
+  void _zoomIn() => _zoom(1);
+
+  void _zoomOut() => _zoom(-1);
+
+  void _zoomReset() {
+    widget.onSettingsChanged(
+      widget.settings.copyWith(textScale: const AppSettings().textScale),
+    );
+  }
+
   void _toggleFocusMode() {
     _focus.toggleFocusMode();
     _documentFocus.requestFocus();
@@ -683,6 +697,11 @@ class _EditorScreenState extends State<EditorScreen> {
           commandShortcut(LogicalKeyboardKey.keyN): _newDocument,
           commandShortcut(LogicalKeyboardKey.keyO): _open,
           commandShortcut(LogicalKeyboardKey.keyS): _save,
+          commandShortcut(LogicalKeyboardKey.equal): _zoomIn,
+          commandShortcut(LogicalKeyboardKey.numpadAdd): _zoomIn,
+          commandShortcut(LogicalKeyboardKey.minus): _zoomOut,
+          commandShortcut(LogicalKeyboardKey.numpadSubtract): _zoomOut,
+          commandShortcut(LogicalKeyboardKey.digit0): _zoomReset,
           commandShortcut(LogicalKeyboardKey.keyS, shift: true): _saveAs,
         },
         child: MouseRegion(
@@ -769,6 +788,21 @@ class _EditorScreenState extends State<EditorScreen> {
                               l10n.moveSceneDown,
                               _moveSceneDown,
                               shortcut: 'Alt+Down',
+                            ),
+                            MenuEntry(
+                              l10n.zoomIn,
+                              _zoomIn,
+                              shortcut: commandLabel('='),
+                            ),
+                            MenuEntry(
+                              l10n.zoomOut,
+                              _zoomOut,
+                              shortcut: commandLabel('-'),
+                            ),
+                            MenuEntry(
+                              l10n.zoomReset,
+                              _zoomReset,
+                              shortcut: commandLabel('0'),
                             ),
                             MenuEntry(
                               l10n.focusModeEnter,

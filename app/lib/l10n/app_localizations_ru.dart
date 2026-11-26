@@ -457,4 +457,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String statusCurrentPage(int page) {
     return 'Страница $page';
   }
+
+  @override
+  String get zoomIn => 'Увеличить текст';
+
+  @override
+  String get zoomOut => 'Уменьшить текст';
+
+  @override
+  String get zoomReset => 'Обычный размер';
+
+  @override
+  String get settingsTextSize => 'Размер текста';
+
+  @override
+  String get settingsTextSizeDescription =>
+      'Размер текста документа в редакторе. На экспорт не влияет.';
+
+  @override
+  String percentValue(int value) {
+    return '$value %';
+  }
 }

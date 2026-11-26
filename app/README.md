@@ -47,6 +47,7 @@ Shortcuts (on macOS, Cmd replaces Ctrl):
 | Ctrl+B | Toggle the sidebar |
 | Ctrl+, | Settings |
 | Ctrl+F | Find and replace |
+| Ctrl+=, Ctrl+-, Ctrl+0 | Larger, smaller and actual text size |
 | Alt+Up, Alt+Down | Move the current scene up or down |
 | Tab | Complete the end of the line, or add a parenthetical in a dialogue block |
 | Enter, Shift+Enter | End a block, break a line inside it |
@@ -87,6 +88,7 @@ Settings are stored in `$XDG_CONFIG_HOME/mauna-ranga/settings.json` (`~/.config/
 - Interface language
 - Dimming of the panels while typing
 - Screenplay typing on or off
+- Text size of the editor, 75 to 200 percent. The width of the text column grows with it.
 - PDF export: title page on or off, page numbers on or off, a notes page on or off, watermark text
 - The list of recent files
 

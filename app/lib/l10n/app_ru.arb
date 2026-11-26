@@ -140,5 +140,8 @@
   "zoomReset": "Обычный размер",
   "settingsTextSize": "Размер текста",
   "settingsTextSizeDescription": "Размер текста документа в редакторе. На экспорт не влияет.",
-  "percentValue": "{value} %"
+  "percentValue": "{value} %",
+  "settingsAutosave": "Автосохранение",
+  "settingsAutosaveDescription": "Записывать изменения в открытый файл через две секунды после последней правки. Новый документ в первый раз сохраняется вручную.",
+  "autosaveFailed": "Автосохранение не удалось: {reason}"
 }

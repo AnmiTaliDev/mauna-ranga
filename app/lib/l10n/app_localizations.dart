@@ -943,6 +943,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value}%'**
   String percentValue(int value);
+
+  /// No description provided for @settingsAutosave.
+  ///
+  /// In en, this message translates to:
+  /// **'Autosave'**
+  String get settingsAutosave;
+
+  /// No description provided for @settingsAutosaveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Write changes to the open file two seconds after the last edit. A new document is saved by hand the first time.'**
+  String get settingsAutosaveDescription;
+
+  /// No description provided for @autosaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Autosave failed: {reason}'**
+  String autosaveFailed(String reason);
 }
 
 class _AppLocalizationsDelegate

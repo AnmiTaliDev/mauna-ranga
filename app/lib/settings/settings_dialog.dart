@@ -417,6 +417,15 @@ class _EditorPanel extends StatelessWidget {
           ),
         ),
         _Group(
+          label: l10n.settingsAutosave,
+          description: l10n.settingsAutosaveDescription,
+          child: _OnOff(
+            value: settings.autosave,
+            onChanged: (bool value) =>
+                onChanged(settings.copyWith(autosave: value)),
+          ),
+        ),
+        _Group(
           label: l10n.settingsDim,
           description: l10n.settingsDimDescription,
           child: _Grid(

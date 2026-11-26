@@ -66,6 +66,7 @@ class AppSettings {
     this.font = DocumentFont.courierPrime,
     this.dimWhileTyping = true,
     this.smartTyping = true,
+    this.autosave = false,
     this.sidebarOpen = true,
     this.textScale = 1.0,
     this.minutesPerPage = 1.0,
@@ -90,6 +91,7 @@ class AppSettings {
     final Object? notesPage = json['pdfNotesPage'];
     final Object? textScale = json['textScale'];
     final Object? sidebarOpen = json['sidebarOpen'];
+    final Object? autosave = json['autosave'];
     return AppSettings(
       preset: _byName(ThemePreset.values, json['theme'], defaults.preset),
       accent: _byName(AccentChoice.values, json['accent'], defaults.accent),
@@ -101,6 +103,7 @@ class AppSettings {
       ),
       paper: _byName(PaperChoice.values, json['paper'], defaults.paper),
       dimWhileTyping: dim is bool ? dim : defaults.dimWhileTyping,
+      autosave: autosave is bool ? autosave : defaults.autosave,
       sidebarOpen: sidebarOpen is bool ? sidebarOpen : defaults.sidebarOpen,
       textScale: textScale is num && textScales.contains(textScale.toDouble())
           ? textScale.toDouble()
@@ -131,6 +134,8 @@ class AppSettings {
 
   final bool smartTyping;
 
+  final bool autosave;
+
   final bool sidebarOpen;
 
   final double textScale;
@@ -157,6 +162,7 @@ class AppSettings {
     DocumentFont? font,
     bool? dimWhileTyping,
     bool? smartTyping,
+    bool? autosave,
     bool? sidebarOpen,
     double? textScale,
     double? minutesPerPage,
@@ -174,6 +180,7 @@ class AppSettings {
       font: font ?? this.font,
       dimWhileTyping: dimWhileTyping ?? this.dimWhileTyping,
       smartTyping: smartTyping ?? this.smartTyping,
+      autosave: autosave ?? this.autosave,
       sidebarOpen: sidebarOpen ?? this.sidebarOpen,
       textScale: textScale ?? this.textScale,
       minutesPerPage: minutesPerPage ?? this.minutesPerPage,
@@ -216,6 +223,7 @@ class AppSettings {
       'font': font.name,
       'dimWhileTyping': dimWhileTyping,
       'smartTyping': smartTyping,
+      'autosave': autosave,
       'sidebarOpen': sidebarOpen,
       'textScale': textScale,
       'minutesPerPage': minutesPerPage,

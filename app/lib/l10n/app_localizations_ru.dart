@@ -478,4 +478,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String percentValue(int value) {
     return '$value %';
   }
+
+  @override
+  String get settingsAutosave => 'Автосохранение';
+
+  @override
+  String get settingsAutosaveDescription =>
+      'Записывать изменения в открытый файл через две секунды после последней правки. Новый документ в первый раз сохраняется вручную.';
+
+  @override
+  String autosaveFailed(String reason) {
+    return 'Автосохранение не удалось: $reason';
+  }
 }

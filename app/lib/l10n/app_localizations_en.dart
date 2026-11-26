@@ -476,4 +476,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String percentValue(int value) {
     return '$value%';
   }
+
+  @override
+  String get settingsAutosave => 'Autosave';
+
+  @override
+  String get settingsAutosaveDescription =>
+      'Write changes to the open file two seconds after the last edit. A new document is saved by hand the first time.';
+
+  @override
+  String autosaveFailed(String reason) {
+    return 'Autosave failed: $reason';
+  }
 }

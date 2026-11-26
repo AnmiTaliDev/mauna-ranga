@@ -67,6 +67,8 @@ Choosing a scene in the sidebar or the command palette, choosing a note and movi
 
 Moving a scene swaps it with the neighbouring scene. A scene does not move across a section heading.
 
+With autosave on, an opened or already saved file is written two seconds after the last edit. Closing the window or replacing the document saves it without asking. A failed write is reported in the status bar. Autosave does not check whether another program has changed the file.
+
 An unsaved document is copied to `recovery.json` in the settings directory two seconds after the last edit. If the app starts and finds a copy that differs from the file on disk, it offers to restore it. Saving, opening a file and discarding remove the copy. There is one copy for the whole app, so two running instances overwrite each other.
 
 The sidebar lists sections and scene headings, indented by section level. The status bar shows words, pages, runtime and the page of the caret from the engine. An element that continues over a page break counts for the page where it starts. The panels dim while you type and return to full contrast when the pointer moves or the selection changes.
@@ -88,6 +90,7 @@ Settings are stored in `$XDG_CONFIG_HOME/mauna-ranga/settings.json` (`~/.config/
 - Interface language
 - Dimming of the panels while typing
 - Screenplay typing on or off
+- Autosave on or off, off by default
 - Whether the sidebar is open
 - Text size of the editor, 75 to 200 percent. The width of the text column grows with it.
 - PDF export: title page on or off, page numbers on or off, a notes page on or off, watermark text

@@ -35,6 +35,7 @@ class EditorController extends ChangeNotifier {
   EditorController({
     this.recovery,
     this.recoveryDelay = const Duration(seconds: 2),
+    this.autosaveDelay = const Duration(seconds: 2),
   }) {
     text.addListener(_onTextChanged);
   }
@@ -42,6 +43,23 @@ class EditorController extends ChangeNotifier {
   final RecoveryStore? recovery;
 
   final Duration recoveryDelay;
+
+  final Duration autosaveDelay;
+
+  bool _autosave = false;
+  Timer? _autosaveTimer;
+  Future<void> _writes = Future<void>.value();
+  String? autosaveError;
+
+  set autosave(bool value) {
+    if (value == _autosave) {
+      return;
+    }
+    _autosave = value;
+    _scheduleAutosave();
+  }
+
+  bool get autosaves => _autosave && path != null;
 
   final FountainTextController text = FountainTextController();
 
@@ -84,12 +102,15 @@ class EditorController extends ChangeNotifier {
   void dispose() {
     _statsTimer?.cancel();
     _recoveryTimer?.cancel();
+    _autosaveTimer?.cancel();
     text.dispose();
     _handle?.dispose();
     super.dispose();
   }
 
   Future<void> load(String source, {String? path}) async {
+    _autosaveTimer?.cancel();
+    autosaveError = null;
     await _replaceHandle(source);
     this.path = path;
     _savedText = source;
@@ -112,13 +133,42 @@ class EditorController extends ChangeNotifier {
     await _syncRecovery();
   }
 
-  Future<void> save(String path) async {
+  Future<void> save(String path) {
     final String current = text.text;
+    final int generation = _generation;
+    final Future<void> write = _writes.then(
+      (_) => _write(path, current, generation),
+    );
+    _writes = write.then((_) {}, onError: (Object _) {});
+    return write;
+  }
+
+  Future<void> _write(String path, String current, int generation) async {
     await File(path).writeAsString(current);
+    if (generation != _generation) {
+      return;
+    }
     this.path = path;
     _savedText = current;
+    autosaveError = null;
     await recovery?.clear();
     notifyListeners();
+  }
+
+  void _scheduleAutosave() {
+    _autosaveTimer?.cancel();
+    if (autosaves && modified) {
+      _autosaveTimer = Timer(autosaveDelay, () => unawaited(_saveNow()));
+    }
+  }
+
+  Future<void> _saveNow() async {
+    try {
+      await save(path!);
+    } on FileSystemException catch (error) {
+      autosaveError = error.message;
+      notifyListeners();
+    }
   }
 
   bool get modified => text.text != _savedText;
@@ -328,6 +378,7 @@ class EditorController extends ChangeNotifier {
     final TextEdit edit = _diff(_lastText, current);
     _lastText = current;
     _scheduleRecovery();
+    _scheduleAutosave();
     try {
       final DocumentSnapshot snapshot = applyEdit(handle: handle, edit: edit);
       applySnapshot(text.elements, snapshot);

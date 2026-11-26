@@ -256,5 +256,15 @@
         "type": "int"
       }
     }
+  },
+  "settingsAutosave": "Autosave",
+  "settingsAutosaveDescription": "Write changes to the open file two seconds after the last edit. A new document is saved by hand the first time.",
+  "autosaveFailed": "Autosave failed: {reason}",
+  "@autosaveFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

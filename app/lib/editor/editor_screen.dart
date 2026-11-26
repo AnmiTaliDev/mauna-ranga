@@ -97,6 +97,7 @@ class _EditorScreenState extends State<EditorScreen> {
     super.initState();
     _editor.minutesPerPage = widget.settings.minutesPerPage;
     _editor.paper = widget.settings.paper;
+    _editor.autosave = widget.settings.autosave;
     _editor.addListener(_onChanged);
     _editor.text.addListener(_onTextChanged);
     _focus.addListener(_onChanged);
@@ -113,6 +114,7 @@ class _EditorScreenState extends State<EditorScreen> {
     super.didUpdateWidget(oldWidget);
     _editor.minutesPerPage = widget.settings.minutesPerPage;
     _editor.paper = widget.settings.paper;
+    _editor.autosave = widget.settings.autosave;
   }
 
   @override
@@ -183,6 +185,12 @@ class _EditorScreenState extends State<EditorScreen> {
     }
     _closing = true;
     try {
+      if (_editor.modified && _editor.autosaves) {
+        await _save();
+        if (_editor.modified) {
+          return;
+        }
+      }
       if (_editor.modified && mounted) {
         final UnsavedChoice choice = await showUnsavedDialog(
           context: context,
@@ -372,6 +380,10 @@ class _EditorScreenState extends State<EditorScreen> {
   Future<bool> _confirmReplace() async {
     if (!_editor.modified) {
       return true;
+    }
+    if (_editor.autosaves) {
+      await _save();
+      return !_editor.modified;
     }
     if (!mounted) {
       return false;
@@ -892,6 +904,8 @@ class _EditorScreenState extends State<EditorScreen> {
                       leading: _statusItems(),
                       trailing: <String>[
                         ?_notice,
+                        if (_editor.autosaveError case final String reason)
+                          l10n.autosaveFailed(reason),
                         if (page != null) l10n.statusCurrentPage(page),
                         if (current != null)
                           outline[current].title

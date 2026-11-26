@@ -64,6 +64,8 @@ void main() {
     selector.path = '${dir.path}/script.fdx';
     await exportFromMenu(tester, 'Export to FDX');
     final String fdx = File(selector.path).readAsStringSync();
+    await settle(tester);
+    expect(find.text('Exported script.fdx'), findsOneWidget);
     expect(fdx, contains('<Text>EXT. НОЧНАЯ УЛИЦА - НОЧЬ</Text>'));
     expect(fdx, contains('<Text>ПОСЛЕДНИЙ ТРАМВАЙ</Text>'));
 

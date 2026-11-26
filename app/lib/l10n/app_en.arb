@@ -205,5 +205,13 @@
   "paperUsLetter": "US Letter",
   "paperA4": "A4",
   "newDocument": "New",
-  "commandNewDocument": "New document"
+  "commandNewDocument": "New document",
+  "exportedFile": "Exported {name}",
+  "@exportedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

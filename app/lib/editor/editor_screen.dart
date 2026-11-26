@@ -24,6 +24,8 @@ import 'shortcuts.dart';
 import 'stats_dialog.dart';
 import 'toolbar_menu.dart';
 
+const Duration noticeDuration = Duration(seconds: 4);
+
 const XTypeGroup fountainFiles = XTypeGroup(
   label: 'Fountain',
   extensions: <String>['fountain', 'spmd', 'txt'],
@@ -75,6 +77,8 @@ class _EditorScreenState extends State<EditorScreen> {
   String _lastText = '';
   String _lastTitle = '';
   bool _closing = false;
+  String? _notice;
+  Timer? _noticeTimer;
 
   @override
   void initState() {
@@ -103,6 +107,7 @@ class _EditorScreenState extends State<EditorScreen> {
     if (WindowControls.available) {
       WindowControls.stopListening();
     }
+    _noticeTimer?.cancel();
     _editor.dispose();
     _focus.dispose();
     _documentFocus.dispose();
@@ -236,6 +241,25 @@ class _EditorScreenState extends State<EditorScreen> {
     return false;
   }
 
+  Future<void> _export(
+    String failure,
+    String path,
+    Future<void> Function() action,
+  ) async {
+    if (await _run(failure, action)) {
+      _showNotice(_l10n.exportedFile(path.split(Platform.pathSeparator).last));
+    }
+  }
+
+  void _showNotice(String message) {
+    if (!mounted) {
+      return;
+    }
+    _noticeTimer?.cancel();
+    _noticeTimer = Timer(noticeDuration, () => setState(() => _notice = null));
+    setState(() => _notice = message);
+  }
+
   Future<void> _showError(String title, String message) async {
     if (!mounted) {
       return;
@@ -358,8 +382,9 @@ class _EditorScreenState extends State<EditorScreen> {
   Future<void> _exportPdf() async {
     final String? path = await _saveLocation(pdfFiles, 'pdf');
     if (path != null) {
-      await _run(
+      await _export(
         _l10n.errorExportPdf,
+        path,
         () => _editor.exportPdf(path, widget.settings, _l10n),
       );
     }
@@ -368,7 +393,7 @@ class _EditorScreenState extends State<EditorScreen> {
   Future<void> _exportFdx() async {
     final String? path = await _saveLocation(fdxFiles, 'fdx');
     if (path != null) {
-      await _run(_l10n.errorExportFdx, () => _editor.exportFdx(path));
+      await _export(_l10n.errorExportFdx, path, () => _editor.exportFdx(path));
     }
   }
 
@@ -391,15 +416,20 @@ class _EditorScreenState extends State<EditorScreen> {
   Future<void> _exportHtml() async {
     final String? path = await _saveLocation(htmlFiles, 'html');
     if (path != null) {
-      await _run(_l10n.errorExportHtml, () => _editor.exportHtml(path));
+      await _export(
+        _l10n.errorExportHtml,
+        path,
+        () => _editor.exportHtml(path),
+      );
     }
   }
 
   Future<void> _exportText() async {
     final String? path = await _saveLocation(textFiles, 'txt');
     if (path != null) {
-      await _run(
+      await _export(
         _l10n.errorExportText,
+        path,
         () => _editor.exportText(path, widget.settings),
       );
     }
@@ -681,6 +711,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       dimmed: dimmed,
                       leading: _statusItems(),
                       trailing: <String>[
+                        ?_notice,
                         if (current != null)
                           outline[current].title
                         else if (path != null)

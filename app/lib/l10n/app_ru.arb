@@ -127,5 +127,6 @@
   "paperUsLetter": "US Letter",
   "paperA4": "A4",
   "newDocument": "Новый",
-  "commandNewDocument": "Новый документ"
+  "commandNewDocument": "Новый документ",
+  "exportedFile": "Экспортирован файл {name}"
 }

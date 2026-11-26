@@ -865,6 +865,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New document'**
   String get commandNewDocument;
+
+  /// No description provided for @exportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {name}'**
+  String exportedFile(String name);
 }
 
 class _AppLocalizationsDelegate

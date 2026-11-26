@@ -427,4 +427,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commandNewDocument => 'Новый документ';
+
+  @override
+  String exportedFile(String name) {
+    return 'Экспортирован файл $name';
+  }
 }

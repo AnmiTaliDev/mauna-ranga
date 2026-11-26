@@ -425,4 +425,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commandNewDocument => 'New document';
+
+  @override
+  String exportedFile(String name) {
+    return 'Exported $name';
+  }
 }

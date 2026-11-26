@@ -8,7 +8,7 @@ Fountain screenplay editor for writers who want a quiet interface. The repositor
 
 - Rust 1.88 or newer
 - Flutter 3.32 or newer
-- `mauna` package from pub.dev
+- A checkout of `mauna-ui` next to this repository, see [app/README.md](app/README.md)
 
 ## Build
 

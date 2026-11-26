@@ -12,6 +12,8 @@ Desktop Fountain screenplay editor. It uses the Mauna Ranga engine through `flut
 - `flutter_localizations` (Flutter SDK) and `intl` 0.20, for the localized interface
 - `flutter_rust_bridge_codegen` 2.13.0, only to regenerate bindings
 
+The app uses unreleased changes of `mauna`. `pubspec.yaml` overrides the package with a checkout of <https://github.com/AnmiTaliDev/mauna-ui> placed next to this repository, in `../../mauna-ui` relative to `app/`.
+
 ## Build
 
 ```sh

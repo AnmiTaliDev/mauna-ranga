@@ -256,10 +256,9 @@ packages:
   mauna:
     dependency: "direct main"
     description:
-      name: mauna
-      sha256: "3d192fcecd422bba1e62a2bc660ffa71407de491dd049d9b150ac19fd23ae930"
-      url: "https://pub.dev"
-    source: hosted
+      path: "../../mauna-ui"
+      relative: true
+    source: path
     version: "0.1.0"
   meta:
     dependency: transitive

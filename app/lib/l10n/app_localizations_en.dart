@@ -192,7 +192,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String unsavedMessage(String name) {
-    return 'Save changes to $name before closing?';
+    return 'Save changes to $name?';
   }
 
   @override

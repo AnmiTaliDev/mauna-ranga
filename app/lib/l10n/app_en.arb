@@ -111,7 +111,7 @@
     }
   },
   "unsavedTitle": "Unsaved changes",
-  "unsavedMessage": "Save changes to {name} before closing?",
+  "unsavedMessage": "Save changes to {name}?",
   "@unsavedMessage": {
     "placeholders": {
       "name": {

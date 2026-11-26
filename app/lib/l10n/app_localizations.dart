@@ -431,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @unsavedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Save changes to {name} before closing?'**
+  /// **'Save changes to {name}?'**
   String unsavedMessage(String name);
 
   /// No description provided for @findPlaceholder.

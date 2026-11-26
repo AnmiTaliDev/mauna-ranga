@@ -273,9 +273,34 @@ class _EditorScreenState extends State<EditorScreen> {
       initialDirectory: _directory(),
     );
     _documentFocus.requestFocus();
-    if (file != null) {
+    if (file != null && await _confirmReplace()) {
       await _openPath(file.path);
     }
+  }
+
+  Future<void> _openRecent(String path) async {
+    if (await _confirmReplace()) {
+      await _openPath(path);
+    }
+  }
+
+  Future<bool> _confirmReplace() async {
+    if (!_editor.modified) {
+      return true;
+    }
+    if (!mounted) {
+      return false;
+    }
+    final UnsavedChoice choice = await showUnsavedDialog(
+      context: context,
+      name: _fileName(),
+    );
+    _documentFocus.requestFocus();
+    if (choice == UnsavedChoice.save) {
+      await _save();
+      return !_editor.modified;
+    }
+    return choice == UnsavedChoice.discard;
   }
 
   Future<void> _importFdx() async {
@@ -284,7 +309,7 @@ class _EditorScreenState extends State<EditorScreen> {
       initialDirectory: _directory(),
     );
     _documentFocus.requestFocus();
-    if (file != null) {
+    if (file != null && await _confirmReplace()) {
       await _run(_l10n.errorImport, () => _editor.importFdx(file.path));
     }
   }
@@ -548,7 +573,7 @@ class _EditorScreenState extends State<EditorScreen> {
                                 l10n.openRecent(
                                   file.split(Platform.pathSeparator).last,
                                 ),
-                                () => _openPath(file),
+                                () => _openRecent(file),
                               ),
                             MenuEntry(l10n.save, _save, shortcut: 'Ctrl+S'),
                             MenuEntry(

@@ -109,6 +109,8 @@ void main() {
     FileSelectorPlatform.instance = FakeOpenSelector()..path = other.path;
     await start(tester, 'My unsaved draft.');
     await chord(tester, LogicalKeyboardKey.keyO);
+    await tester.tap(find.text('Discard'));
+    await settle(tester);
     expect(documentText(tester), 'The other file.\n');
     final EditableText document = tester.widget(
       find.byType(EditableText).first,

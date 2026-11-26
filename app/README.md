@@ -55,7 +55,7 @@ A path passed on the command line is opened at start.
 
 Tab completes only on a line that follows a blank line and holds no lowercase letters, or starts with a scene prefix such as `INT.`. Candidates come from the character names and scene locations already in the document, most frequent first. Pressing Tab again cycles through the matches.
 
-Find and replace ignores case and has a whole word switch, so replacing `ST` with `STEEL` leaves `STELLA` alone. Replace all renames a character in the whole text. Statistics lists the speeches and dialogue words of every character. Notes lists every `[[note]]` of the document with its scene, and choosing one moves the caret there.
+Find and replace opens as a bar over the document. It highlights every match, shows the position of the current one and has a whole word switch. Enter goes to the next match, Shift+Enter to the previous one, Escape closes the bar. It ignores case. With whole word on, replacing `ST` with `STEEL` leaves `STELLA` alone. Replace all renames a character in the whole text. Statistics lists the speeches and dialogue words of every character. Notes lists every `[[note]]` of the document with its scene, and choosing one moves the caret there.
 
 Choosing a scene in the sidebar or the command palette, choosing a note and moving a scene scroll the document to the caret.
 

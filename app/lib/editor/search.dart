@@ -11,6 +11,48 @@ RegExp _pattern(String query, bool wholeWord) {
   );
 }
 
+List<TextRange> findMatches(
+  String source,
+  String query, {
+  bool wholeWord = false,
+}) {
+  if (query.isEmpty) {
+    return <TextRange>[];
+  }
+  return <TextRange>[
+    for (final RegExpMatch match in _pattern(
+      query,
+      wholeWord,
+    ).allMatches(source))
+      TextRange(start: match.start, end: match.end),
+  ];
+}
+
+bool findPrevious(
+  TextEditingController text,
+  String query, {
+  bool wholeWord = false,
+}) {
+  final List<TextRange> matches = findMatches(
+    text.text,
+    query,
+    wholeWord: wholeWord,
+  );
+  if (matches.isEmpty) {
+    return false;
+  }
+  final int before = text.selection.isValid ? text.selection.start : 0;
+  final TextRange match = matches.lastWhere(
+    (TextRange range) => range.end <= before,
+    orElse: () => matches.last,
+  );
+  text.selection = TextSelection(
+    baseOffset: match.start,
+    extentOffset: match.end,
+  );
+  return true;
+}
+
 bool findNext(
   TextEditingController text,
   String query, {

@@ -1,15 +1,28 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mauna/mauna.dart';
 
 import '../bridge/generated/api/document.dart';
 import 'fountain_elements.dart';
 
+const double matchOpacity = 0.25;
+
 class FountainTextController extends MaunaTextController {
   FountainTextController({super.text});
 
   List<FountainElement> elements = <FountainElement>[];
+
+  List<TextRange> _matches = <TextRange>[];
+
+  set matches(List<TextRange> value) {
+    if (listEquals(value, _matches)) {
+      return;
+    }
+    _matches = value;
+    notifyListeners();
+  }
 
   @override
   TextSpan buildTextSpan({
@@ -56,8 +69,51 @@ class FountainTextController extends MaunaTextController {
     }
     return TextSpan(
       style: base,
-      children: _withSelection(pieces, theme.textOnAccent),
+      children: _withSelection(_withMatches(pieces, theme), theme.textOnAccent),
     );
+  }
+
+  List<_Piece> _withMatches(List<_Piece> pieces, MaunaThemeData theme) {
+    if (_matches.isEmpty) {
+      return pieces;
+    }
+    final TextSelection selection = value.selection;
+    final Color other = theme.accent.withValues(alpha: matchOpacity);
+    final List<_Piece> result = <_Piece>[];
+    int next = 0;
+    for (final _Piece piece in pieces) {
+      int cursor = piece.start;
+      while (next < _matches.length && _matches[next].start < piece.end) {
+        final TextRange match = _matches[next];
+        final int from = math.max(match.start, cursor);
+        final int to = math.min(match.end, piece.end);
+        if (from < to) {
+          if (cursor < from) {
+            result.add(_Piece(cursor, from, piece.style));
+          }
+          final bool current =
+              match.start == selection.start && match.end == selection.end;
+          result.add(
+            _Piece(
+              from,
+              to,
+              piece.style.copyWith(
+                backgroundColor: current ? theme.accent : other,
+              ),
+            ),
+          );
+          cursor = to;
+        }
+        if (match.end > piece.end) {
+          break;
+        }
+        next++;
+      }
+      if (cursor < piece.end) {
+        result.add(_Piece(cursor, piece.end, piece.style));
+      }
+    }
+    return result;
   }
 
   TextStyle _elementStyle(

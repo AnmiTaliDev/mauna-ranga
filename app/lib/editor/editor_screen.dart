@@ -19,7 +19,7 @@ import 'caret.dart';
 import 'command_palette_commands.dart';
 import 'dialogs.dart';
 import 'editor_controller.dart';
-import 'find_dialog.dart';
+import 'find_bar.dart';
 import 'notes_dialog.dart';
 import 'shortcuts.dart';
 import 'stats_dialog.dart';
@@ -78,6 +78,8 @@ class _EditorScreenState extends State<EditorScreen> {
   String _lastText = '';
   String _lastTitle = '';
   bool _closing = false;
+  final GlobalKey<FindBarState> _findBar = GlobalKey<FindBarState>();
+  String? _findQuery;
   String? _notice;
   Timer? _noticeTimer;
 
@@ -480,19 +482,32 @@ class _EditorScreenState extends State<EditorScreen> {
     _documentFocus.requestFocus();
   }
 
-  Future<void> _openFind() async {
+  void _openFind() {
     final TextSelection selection = _editor.text.selection;
     final String selected = selection.isValid && !selection.isCollapsed
         ? selection.textInside(_editor.text.text)
         : '';
-    await showAppDialog<void>(
-      context: context,
-      builder: (BuildContext context) => FindReplaceDialog(
-        text: _editor.text,
-        initialQuery: selected.contains('\n') ? '' : selected,
-      ),
-    );
+    final String query = selected.contains('\n') ? '' : selected;
+    final FindBarState? bar = _findBar.currentState;
+    if (bar != null) {
+      bar.focusQuery(query);
+      return;
+    }
+    setState(() => _findQuery = query);
+  }
+
+  void _closeFind() {
+    _editor.text.matches = <TextRange>[];
+    setState(() => _findQuery = null);
     _documentFocus.requestFocus();
+  }
+
+  void _onEscape() {
+    if (_findQuery != null) {
+      _closeFind();
+      return;
+    }
+    _focus.exitFocusMode();
   }
 
   Future<void> _openPalette() async {
@@ -580,8 +595,7 @@ class _EditorScreenState extends State<EditorScreen> {
               _moveSceneUp,
           const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
               _moveSceneDown,
-          const SingleActivator(LogicalKeyboardKey.escape):
-              _focus.exitFocusMode,
+          const SingleActivator(LogicalKeyboardKey.escape): _onEscape,
           commandShortcut(LogicalKeyboardKey.keyF): _openFind,
           commandShortcut(LogicalKeyboardKey.keyN): _newDocument,
           commandShortcut(LogicalKeyboardKey.keyO): _open,
@@ -705,12 +719,31 @@ class _EditorScreenState extends State<EditorScreen> {
                             dimmed: dimmed,
                           ),
                           Expanded(
-                            child: MaunaDocumentCanvas(
-                              key: ValueKey<int>(_editor.loadCount),
-                              controller: _editor.text,
-                              focusNode: _documentFocus,
-                              placeholder: l10n.documentPlaceholder,
-                              autofocus: true,
+                            child: Stack(
+                              children: <Widget>[
+                                Positioned.fill(
+                                  child: MaunaDocumentCanvas(
+                                    key: ValueKey<int>(_editor.loadCount),
+                                    controller: _editor.text,
+                                    focusNode: _documentFocus,
+                                    placeholder: l10n.documentPlaceholder,
+                                    autofocus: true,
+                                  ),
+                                ),
+                                if (_findQuery case final String query)
+                                  Positioned(
+                                    top: theme.spacing.sm,
+                                    right: theme.spacing.sm,
+                                    child: FindBar(
+                                      key: _findBar,
+                                      text: _editor.text,
+                                      initialQuery: query,
+                                      onReveal: () =>
+                                          revealCaret(_documentFocus),
+                                      onClose: _closeFind,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                         ],

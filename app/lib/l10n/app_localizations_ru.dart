@@ -432,4 +432,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String exportedFile(String name) {
     return 'Экспортирован файл $name';
   }
+
+  @override
+  String get findPrevious => 'Найти предыдущее';
+
+  @override
+  String matchPosition(int current, int total) {
+    return '$current из $total';
+  }
+
+  @override
+  String matchTotal(int total) {
+    return 'Совпадений: $total';
+  }
 }

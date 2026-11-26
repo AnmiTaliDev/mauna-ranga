@@ -78,7 +78,7 @@ void main() {
     await tester.enterText(find.byType(EditableText).at(2), 'STEEL');
     await tester.tap(find.text('Replace all'));
     await settle(tester);
-    await tester.tapAt(const Offset(5, 5));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await settle(tester);
     expect(documentText(tester), 'STEEL\nHello.\n\nSTEEL\nBye.');
     await chord(tester, LogicalKeyboardKey.keyZ);

@@ -19,7 +19,7 @@ Future<void> settle(WidgetTester tester) async {
 void main() {
   setUpAll(initRustLibrary);
 
-  testWidgets('Ctrl+F opens the dialog and Replace all renames a character', (
+  testWidgets('Ctrl+F opens the find bar and Replace all renames a character', (
     WidgetTester tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(1200, 800));
@@ -60,5 +60,22 @@ void main() {
       document.controller.text,
       'STEEL\nHello.\n\nSTELLA\nHi.\n\nSTEEL\nBye.',
     );
+
+    await tester.enterText(find.byType(EditableText).at(1), 'Hi');
+    await settle(tester);
+    expect(find.text('1 of 1'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText).at(1), 'STEEL');
+    await settle(tester);
+    expect(find.textContaining(' of 2'), findsOneWidget);
+    final TextSelection first = document.controller.selection;
+    await tester.tap(find.text('Find previous'));
+    await tester.pump();
+    expect(document.controller.selection, isNot(first));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(find.text('Find and replace'), findsNothing);
+    expect(document.focusNode.hasPrimaryFocus, isTrue);
   });
 }

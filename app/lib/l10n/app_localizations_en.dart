@@ -430,4 +430,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String exportedFile(String name) {
     return 'Exported $name';
   }
+
+  @override
+  String get findPrevious => 'Find previous';
+
+  @override
+  String matchPosition(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String matchTotal(int total) {
+    return 'Matches: $total';
+  }
 }

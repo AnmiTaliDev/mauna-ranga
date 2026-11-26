@@ -871,6 +871,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exported {name}'**
   String exportedFile(String name);
+
+  /// No description provided for @findPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Find previous'**
+  String get findPrevious;
+
+  /// No description provided for @matchPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String matchPosition(int current, int total);
+
+  /// No description provided for @matchTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches: {total}'**
+  String matchTotal(int total);
 }
 
 class _AppLocalizationsDelegate

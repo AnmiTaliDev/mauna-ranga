@@ -128,5 +128,8 @@
   "paperA4": "A4",
   "newDocument": "Новый",
   "commandNewDocument": "Новый документ",
-  "exportedFile": "Экспортирован файл {name}"
+  "exportedFile": "Экспортирован файл {name}",
+  "findPrevious": "Найти предыдущее",
+  "matchPosition": "{current} из {total}",
+  "matchTotal": "Совпадений: {total}"
 }

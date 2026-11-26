@@ -213,5 +213,25 @@
         "type": "String"
       }
     }
+  },
+  "findPrevious": "Find previous",
+  "matchPosition": "{current} of {total}",
+  "@matchPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "matchTotal": "Matches: {total}",
+  "@matchTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

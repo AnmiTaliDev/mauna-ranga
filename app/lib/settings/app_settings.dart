@@ -249,52 +249,12 @@ class AppSettings {
     };
     return base.copyWith(
       fontDoc: font.family,
-      typeScale: _typeScale(base.typeScale, textScale),
-      metrics: _metrics(base.metrics, textScale),
+      typeScale: base.typeScale.copyWith(doc: base.typeScale.doc * textScale),
+      metrics: base.metrics.copyWith(
+        documentColumnWidth: base.metrics.documentColumnWidth * textScale,
+      ),
     );
   }
-}
-
-MaunaTypeScale _typeScale(MaunaTypeScale base, double scale) {
-  return MaunaTypeScale(
-    caption: base.caption,
-    ui: base.ui,
-    doc: base.doc * scale,
-    heading: base.heading,
-    title: base.title,
-    lineHeightTitle: base.lineHeightTitle,
-    labelLetterSpacing: base.labelLetterSpacing,
-    inlineCodeScale: base.inlineCodeScale,
-  );
-}
-
-MaunaMetrics _metrics(MaunaMetrics base, double scale) {
-  return MaunaMetrics(
-    toolbarHeight: base.toolbarHeight,
-    toolbarButtonSize: base.toolbarButtonSize,
-    restoreButtonSize: base.restoreButtonSize,
-    statusBarHeight: base.statusBarHeight,
-    sidebarWidth: base.sidebarWidth,
-    listItemPaddingY: base.listItemPaddingY,
-    listItemGap: base.listItemGap,
-    documentColumnWidth: base.documentColumnWidth * scale,
-    borderWidth: base.borderWidth,
-    cursorWidth: base.cursorWidth,
-    iconSize: base.iconSize,
-    smallIconSize: base.smallIconSize,
-    chipIconSize: base.chipIconSize,
-    iconStrokeWidth: base.iconStrokeWidth,
-    focusRingWidth: base.focusRingWidth,
-    popupShadowBlur: base.popupShadowBlur,
-    popupShadowOffsetY: base.popupShadowOffsetY,
-    modalBarrierOpacity: base.modalBarrierOpacity,
-    dimmedChromeOpacity: base.dimmedChromeOpacity,
-    separatorOpacity: base.separatorOpacity,
-    paletteWidth: base.paletteWidth,
-    paletteMaxHeight: base.paletteMaxHeight,
-    dialogWidth: base.dialogWidth,
-    dialogEnterScale: base.dialogEnterScale,
-  );
 }
 
 T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {

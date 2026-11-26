@@ -112,7 +112,7 @@ void main() {
     );
     expect(find.text('Файл'), findsOneWidget);
     expect(find.text('Вид'), findsOneWidget);
-    expect(find.text('Настройки'), findsOneWidget);
+    expect(find.text('Настройки'), findsNothing);
     expect(find.text('Сцены'.toUpperCase()), findsOneWidget);
     expect(find.text('Слов: 0'), findsOneWidget);
     expect(find.text('File'), findsNothing);
@@ -124,6 +124,8 @@ void main() {
     await tester.tapAt(const Offset(5, 5));
     await settle(tester);
 
+    await tester.tap(find.text('Файл'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Настройки'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Редактор'));

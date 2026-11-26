@@ -783,6 +783,12 @@ class _EditorScreenState extends State<EditorScreen> {
                             MenuEntry(l10n.exportFdx, _exportFdx),
                             MenuEntry(l10n.exportHtml, _exportHtml),
                             MenuEntry(l10n.exportText, _exportText),
+                            const MenuEntry.separator(),
+                            MenuEntry(
+                              l10n.settings,
+                              _openSettings,
+                              shortcut: commandLabel(','),
+                            ),
                           ],
                         ),
                         ToolbarMenu(
@@ -838,13 +844,6 @@ class _EditorScreenState extends State<EditorScreen> {
                               shortcut: commandLabel('Shift+F'),
                             ),
                           ],
-                        ),
-                      ],
-                      trailing: <Widget>[
-                        MaunaToolbarChip(
-                          icon: MaunaGlyphs.settings(),
-                          label: l10n.settings,
-                          onPressed: _openSettings,
                         ),
                       ],
                     ),

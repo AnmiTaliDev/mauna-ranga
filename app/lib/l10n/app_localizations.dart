@@ -901,6 +901,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter ends a block with a blank line and capitalizes scene headings and transitions. Tab on an empty line of a dialogue block adds a parenthetical.'**
   String get settingsSmartTypingDescription;
+
+  /// No description provided for @statusCurrentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'On page {page}'**
+  String statusCurrentPage(int page);
 }
 
 class _AppLocalizationsDelegate

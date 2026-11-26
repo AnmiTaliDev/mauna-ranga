@@ -660,6 +660,7 @@ class _EditorScreenState extends State<EditorScreen> {
         _documentFocus.hasFocus;
     final List<OutlineEntry> outline = _editor.outline;
     final int? current = _editor.currentOutlineIndex();
+    final int? page = _editor.currentPage();
     final String? path = _editor.path;
 
     return Focus(
@@ -848,6 +849,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       leading: _statusItems(),
                       trailing: <String>[
                         ?_notice,
+                        if (page != null) l10n.statusCurrentPage(page),
                         if (current != null)
                           outline[current].title
                         else if (path != null)

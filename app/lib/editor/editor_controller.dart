@@ -59,6 +59,7 @@ class EditorController extends ChangeNotifier {
   int words = 0;
   int? pages;
   double? runtimeMinutes;
+  List<PageSnapshot> _pageRanges = <PageSnapshot>[];
   double _minutesPerPage = const AppSettings().minutesPerPage;
 
   PaperChoice _paper = const AppSettings().paper;
@@ -168,6 +169,24 @@ class EditorController extends ChangeNotifier {
       }
     }
     return current;
+  }
+
+  int? currentPage() {
+    final TextSelection selection = text.selection;
+    if (!selection.isValid || text.elements.isEmpty) {
+      return null;
+    }
+    int element = 0;
+    while (element + 1 < text.elements.length &&
+        text.elements[element + 1].start <= selection.extentOffset) {
+      element++;
+    }
+    for (final PageSnapshot page in _pageRanges) {
+      if (page.firstElement <= element && element < page.endElement) {
+        return page.number;
+      }
+    }
+    return null;
   }
 
   Future<void> importFdx(String path) async {
@@ -357,16 +376,20 @@ class EditorController extends ChangeNotifier {
 
   Future<void> _updateStats() async {
     final int generation = _generation;
-    final DocumentStats stats = await documentStats(
-      handle: _handle!,
-      settings: PageSettings(
-        minutesPerPage: _minutesPerPage,
-        paper: _bridgePaper(_paper),
+    final (DocumentStats stats, List<PageSnapshot> ranges) = await (
+      documentStats(
+        handle: _handle!,
+        settings: PageSettings(
+          minutesPerPage: _minutesPerPage,
+          paper: _bridgePaper(_paper),
+        ),
       ),
-    );
+      paginate(handle: _handle!, paper: _bridgePaper(_paper)),
+    ).wait;
     if (generation != _generation) {
       return;
     }
+    _pageRanges = ranges;
     pages = stats.pages;
     runtimeMinutes = stats.runtimeMinutes;
     notifyListeners();

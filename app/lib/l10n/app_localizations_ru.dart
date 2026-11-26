@@ -452,4 +452,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsSmartTypingDescription =>
       'Enter завершает блок пустой строкой и пишет заголовки сцен и переходы заглавными. Tab на пустой строке внутри диалога добавляет ремарку.';
+
+  @override
+  String statusCurrentPage(int page) {
+    return 'Страница $page';
+  }
 }

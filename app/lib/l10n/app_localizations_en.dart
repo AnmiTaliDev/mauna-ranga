@@ -450,4 +450,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSmartTypingDescription =>
       'Enter ends a block with a blank line and capitalizes scene headings and transitions. Tab on an empty line of a dialogue block adds a parenthetical.';
+
+  @override
+  String statusCurrentPage(int page) {
+    return 'On page $page';
+  }
 }

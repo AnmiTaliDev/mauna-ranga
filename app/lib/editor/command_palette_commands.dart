@@ -5,6 +5,7 @@ import '../bridge/generated/api/document.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../settings/app_settings.dart';
+import 'shortcuts.dart';
 
 List<MaunaCommand> editorCommands({
   required AppLocalizations l10n,
@@ -33,10 +34,26 @@ List<MaunaCommand> editorCommands({
   required VoidCallback openSettings,
 }) {
   return <MaunaCommand>[
-    MaunaCommand(label: l10n.commandNewDocument, onSelected: newDocument),
-    MaunaCommand(label: l10n.commandOpenFile, onSelected: open),
-    MaunaCommand(label: l10n.save, onSelected: save),
-    MaunaCommand(label: l10n.saveAs, onSelected: saveAs),
+    MaunaCommand(
+      label: l10n.commandNewDocument,
+      shortcut: commandLabel('N'),
+      onSelected: newDocument,
+    ),
+    MaunaCommand(
+      label: l10n.commandOpenFile,
+      shortcut: commandLabel('O'),
+      onSelected: open,
+    ),
+    MaunaCommand(
+      label: l10n.save,
+      shortcut: commandLabel('S'),
+      onSelected: save,
+    ),
+    MaunaCommand(
+      label: l10n.saveAs,
+      shortcut: commandLabel('Shift+S'),
+      onSelected: saveAs,
+    ),
     MaunaCommand(label: l10n.exportPdf, onSelected: exportPdf),
     MaunaCommand(label: l10n.importFdx, onSelected: importFdx),
     MaunaCommand(label: l10n.exportFdx, onSelected: exportFdx),
@@ -44,10 +61,12 @@ List<MaunaCommand> editorCommands({
     MaunaCommand(label: l10n.exportText, onSelected: exportText),
     MaunaCommand(
       label: focusMode ? l10n.focusModeExit : l10n.focusModeEnter,
+      shortcut: commandLabel('Shift+F'),
       onSelected: toggleFocusMode,
     ),
     MaunaCommand(
       label: sidebarOpen ? l10n.sidebarHide : l10n.sidebarShow,
+      shortcut: commandLabel('B'),
       onSelected: toggleSidebar,
     ),
     for (final ThemePreset preset in ThemePreset.values)
@@ -60,12 +79,28 @@ List<MaunaCommand> editorCommands({
         label: l10n.commandUseFont(font.family),
         onSelected: () => changeSettings(settings.copyWith(font: font)),
       ),
-    MaunaCommand(label: l10n.commandOpenSettings, onSelected: openSettings),
-    MaunaCommand(label: l10n.findAndReplace, onSelected: find),
+    MaunaCommand(
+      label: l10n.commandOpenSettings,
+      shortcut: commandLabel(','),
+      onSelected: openSettings,
+    ),
+    MaunaCommand(
+      label: l10n.findAndReplace,
+      shortcut: commandLabel('F'),
+      onSelected: find,
+    ),
     MaunaCommand(label: l10n.commandShowStatistics, onSelected: statistics),
     MaunaCommand(label: l10n.commandShowNotes, onSelected: notes),
-    MaunaCommand(label: l10n.moveSceneUp, onSelected: moveSceneUp),
-    MaunaCommand(label: l10n.moveSceneDown, onSelected: moveSceneDown),
+    MaunaCommand(
+      label: l10n.moveSceneUp,
+      shortcut: 'Alt+Up',
+      onSelected: moveSceneUp,
+    ),
+    MaunaCommand(
+      label: l10n.moveSceneDown,
+      shortcut: 'Alt+Down',
+      onSelected: moveSceneDown,
+    ),
     for (int i = 0; i < outline.length; i++)
       MaunaCommand(
         label: l10n.commandGoTo(outline[i].title),

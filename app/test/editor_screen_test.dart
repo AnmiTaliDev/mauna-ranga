@@ -69,6 +69,7 @@ void main() {
 
       await chord(tester, LogicalKeyboardKey.keyK);
       expect(find.byType(MaunaCommandPalette), findsOneWidget);
+      expect(find.textContaining('+Shift+S'), findsOneWidget);
       await tester.tap(find.text('Hide sidebar'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

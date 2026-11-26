@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:mauna/mauna.dart';
 
 import '../l10n/app_localizations.dart';
-import '../widgets/dialog_text_field.dart';
 import 'fountain_text_controller.dart';
 import 'search.dart';
 
@@ -192,7 +191,7 @@ class FindBarState extends State<FindBar> {
         width: findBarWidth,
         child: MaunaPopup(
           child: Padding(
-            padding: EdgeInsets.all(theme.spacing.sm),
+            padding: EdgeInsets.all(theme.spacing.md),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,7 +200,12 @@ class FindBarState extends State<FindBar> {
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: Text(l10n.findAndReplace, style: theme.labelStyle),
+                      child: Text(
+                        l10n.findAndReplace,
+                        style: theme.uiStyle.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     MaunaToolbarButton(
                       icon: MaunaGlyphs.close(),
@@ -218,7 +222,7 @@ class FindBarState extends State<FindBar> {
                       shift: true,
                     ): _previous,
                   },
-                  child: DialogTextField(
+                  child: MaunaTextField(
                     controller: _find,
                     focusNode: _findFocus,
                     placeholder: l10n.findPlaceholder,
@@ -229,7 +233,7 @@ class FindBarState extends State<FindBar> {
                     const SingleActivator(LogicalKeyboardKey.enter):
                         _replaceOne,
                   },
-                  child: DialogTextField(
+                  child: MaunaTextField(
                     controller: _replace,
                     focusNode: _replaceFocus,
                     placeholder: l10n.replacePlaceholder,
@@ -239,29 +243,22 @@ class FindBarState extends State<FindBar> {
                   spacing: theme.spacing.xs,
                   runSpacing: theme.spacing.xs,
                   children: <Widget>[
-                    MaunaToolbarChip(
-                      label: l10n.findPrevious,
-                      onPressed: _previous,
-                    ),
-                    MaunaToolbarChip(label: l10n.findNext, onPressed: _next),
-                    MaunaToolbarChip(
-                      label: l10n.replace,
-                      onPressed: _replaceOne,
-                    ),
-                    MaunaToolbarChip(
+                    MaunaButton(label: l10n.findPrevious, onPressed: _previous),
+                    MaunaButton(label: l10n.findNext, onPressed: _next),
+                    MaunaButton(label: l10n.replace, onPressed: _replaceOne),
+                    MaunaButton(
                       label: l10n.replaceAll,
                       onPressed: _replaceEvery,
                     ),
-                    MaunaToolbarChip(
+                    MaunaButton(
                       label: _wholeWord ? l10n.wholeWordOn : l10n.wholeWordOff,
                       onPressed: _toggleWholeWord,
                     ),
                   ],
                 ),
-                Text(
-                  _status(l10n),
-                  style: theme.uiStyle.copyWith(color: theme.textSecondary),
-                ),
+                if (_status(l10n) case final String status
+                    when status.isNotEmpty)
+                  Text(status, style: theme.captionStyle),
               ],
             ),
           ),

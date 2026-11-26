@@ -68,7 +68,7 @@ Moving a scene swaps it with the neighbouring scene. A scene does not move acros
 
 An unsaved document is copied to `recovery.json` in the settings directory two seconds after the last edit. If the app starts and finds a copy that differs from the file on disk, it offers to restore it. Saving, opening a file and discarding remove the copy. There is one copy for the whole app, so two running instances overwrite each other.
 
-The sidebar lists sections and scene headings. The status bar shows words, pages and runtime from the engine. The panels dim while you type and return to full contrast when the pointer moves or the selection changes.
+The sidebar lists sections and scene headings, indented by section level. The status bar shows words, pages and runtime from the engine. The panels dim while you type and return to full contrast when the pointer moves or the selection changes.
 
 On Linux the system window frame is off and the app draws its own title bar: the file name with a dot when there are unsaved changes, minimize, maximize and close buttons. Dragging the bar moves the window, a double click maximizes it, the window edges and corners resize it. Closing the window with unsaved changes asks to save, discard or cancel, whether the close comes from the button, Alt+F4 or the window manager: the runner holds the GTK `delete-event` and asks the app through `closeRequested`. The window operations go through the `mauna_ranga/window` method channel in `linux/runner/window_channel.cc`. On Windows and macOS the system frame stays.
 

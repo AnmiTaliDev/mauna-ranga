@@ -22,6 +22,7 @@ import 'dialogs.dart';
 import 'editor_controller.dart';
 import 'find_bar.dart';
 import 'notes_dialog.dart';
+import 'outline_titles.dart';
 import 'shortcuts.dart';
 import 'smart_typing.dart';
 import 'stats_dialog.dart';
@@ -790,10 +791,7 @@ class _EditorScreenState extends State<EditorScreen> {
                         children: <Widget>[
                           MaunaSidebar(
                             title: l10n.sidebarTitle,
-                            items: <String>[
-                              for (final OutlineEntry entry in outline)
-                                entry.title,
-                            ],
+                            items: sidebarTitles(outline),
                             selectedIndex: current,
                             onSelected: _goTo,
                             collapsed: _focus.sidebarCollapsed,

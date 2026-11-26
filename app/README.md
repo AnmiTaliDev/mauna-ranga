@@ -88,6 +88,7 @@ Settings are stored in `$XDG_CONFIG_HOME/mauna-ranga/settings.json` (`~/.config/
 - Interface language
 - Dimming of the panels while typing
 - Screenplay typing on or off
+- Whether the sidebar is open
 - Text size of the editor, 75 to 200 percent. The width of the text column grows with it.
 - PDF export: title page on or off, page numbers on or off, a notes page on or off, watermark text
 - The list of recent files

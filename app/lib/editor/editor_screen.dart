@@ -78,7 +78,9 @@ class _EditorScreenState extends State<EditorScreen> {
   late final EditorController _editor = EditorController(
     recovery: widget.recovery,
   );
-  final FocusModeController _focus = FocusModeController();
+  late final FocusModeController _focus = FocusModeController(
+    sidebarOpen: widget.settings.sidebarOpen,
+  );
   final FocusNode _documentFocus = FocusNode();
   String _lastText = '';
   TextSelection _lastSelection = const TextSelection.collapsed(offset: -1);
@@ -530,6 +532,13 @@ class _EditorScreenState extends State<EditorScreen> {
     );
   }
 
+  void _toggleSidebar() {
+    _focus.toggleSidebar();
+    widget.onSettingsChanged(
+      widget.settings.copyWith(sidebarOpen: _focus.sidebarOpen),
+    );
+  }
+
   void _toggleFocusMode() {
     _focus.toggleFocusMode();
     _documentFocus.requestFocus();
@@ -633,7 +642,7 @@ class _EditorScreenState extends State<EditorScreen> {
           focusMode: _focus.focusMode,
           toggleFocusMode: _toggleFocusMode,
           sidebarOpen: _focus.sidebarOpen,
-          toggleSidebar: _focus.toggleSidebar,
+          toggleSidebar: _toggleSidebar,
           settings: widget.settings,
           changeSettings: widget.onSettingsChanged,
           openSettings: _openSettings,
@@ -684,7 +693,7 @@ class _EditorScreenState extends State<EditorScreen> {
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
           commandShortcut(LogicalKeyboardKey.keyK): _openPalette,
-          commandShortcut(LogicalKeyboardKey.keyB): _focus.toggleSidebar,
+          commandShortcut(LogicalKeyboardKey.keyB): _toggleSidebar,
           commandShortcut(LogicalKeyboardKey.comma): _openSettings,
           commandShortcut(LogicalKeyboardKey.keyF, shift: true):
               _toggleFocusMode,
@@ -769,7 +778,7 @@ class _EditorScreenState extends State<EditorScreen> {
                               _focus.sidebarOpen
                                   ? l10n.sidebarHide
                                   : l10n.sidebarShow,
-                              _focus.toggleSidebar,
+                              _toggleSidebar,
                               shortcut: commandLabel('B'),
                             ),
                             MenuEntry(

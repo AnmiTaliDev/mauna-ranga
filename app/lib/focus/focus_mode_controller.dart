@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 class FocusModeController extends ChangeNotifier {
+  FocusModeController({bool sidebarOpen = true}) : _sidebarOpen = sidebarOpen;
+
   bool _focusMode = false;
-  bool _sidebarOpen = true;
+  bool _sidebarOpen;
   bool _writing = false;
 
   bool get focusMode => _focusMode;

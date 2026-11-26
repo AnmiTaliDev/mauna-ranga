@@ -66,6 +66,7 @@ class AppSettings {
     this.font = DocumentFont.courierPrime,
     this.dimWhileTyping = true,
     this.smartTyping = true,
+    this.sidebarOpen = true,
     this.textScale = 1.0,
     this.minutesPerPage = 1.0,
     this.recentFiles = const <String>[],
@@ -88,6 +89,7 @@ class AppSettings {
     final Object? watermark = json['pdfWatermark'];
     final Object? notesPage = json['pdfNotesPage'];
     final Object? textScale = json['textScale'];
+    final Object? sidebarOpen = json['sidebarOpen'];
     return AppSettings(
       preset: _byName(ThemePreset.values, json['theme'], defaults.preset),
       accent: _byName(AccentChoice.values, json['accent'], defaults.accent),
@@ -99,6 +101,7 @@ class AppSettings {
       ),
       paper: _byName(PaperChoice.values, json['paper'], defaults.paper),
       dimWhileTyping: dim is bool ? dim : defaults.dimWhileTyping,
+      sidebarOpen: sidebarOpen is bool ? sidebarOpen : defaults.sidebarOpen,
       textScale: textScale is num && textScales.contains(textScale.toDouble())
           ? textScale.toDouble()
           : defaults.textScale,
@@ -128,6 +131,8 @@ class AppSettings {
 
   final bool smartTyping;
 
+  final bool sidebarOpen;
+
   final double textScale;
 
   final double minutesPerPage;
@@ -152,6 +157,7 @@ class AppSettings {
     DocumentFont? font,
     bool? dimWhileTyping,
     bool? smartTyping,
+    bool? sidebarOpen,
     double? textScale,
     double? minutesPerPage,
     List<String>? recentFiles,
@@ -168,6 +174,7 @@ class AppSettings {
       font: font ?? this.font,
       dimWhileTyping: dimWhileTyping ?? this.dimWhileTyping,
       smartTyping: smartTyping ?? this.smartTyping,
+      sidebarOpen: sidebarOpen ?? this.sidebarOpen,
       textScale: textScale ?? this.textScale,
       minutesPerPage: minutesPerPage ?? this.minutesPerPage,
       recentFiles: recentFiles ?? this.recentFiles,
@@ -209,6 +216,7 @@ class AppSettings {
       'font': font.name,
       'dimWhileTyping': dimWhileTyping,
       'smartTyping': smartTyping,
+      'sidebarOpen': sidebarOpen,
       'textScale': textScale,
       'minutesPerPage': minutesPerPage,
       'recentFiles': recentFiles,

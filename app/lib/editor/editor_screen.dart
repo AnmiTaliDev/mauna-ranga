@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
@@ -88,6 +89,7 @@ class _EditorScreenState extends State<EditorScreen> {
   final SuggestionController _suggestions = SuggestionController();
   String _lastTitle = '';
   bool _closing = false;
+  late final AppLifecycleListener _lifecycle;
   final GlobalKey<FindBarState> _findBar = GlobalKey<FindBarState>();
   String? _findQuery;
   String? _notice;
@@ -104,9 +106,7 @@ class _EditorScreenState extends State<EditorScreen> {
     _focus.addListener(_onChanged);
     _documentFocus.addListener(_onChanged);
     _documentFocus.addListener(_onDocumentFocusChanged);
-    if (WindowControls.available) {
-      WindowControls.onCloseRequested(_requestClose);
-    }
+    _lifecycle = AppLifecycleListener(onExitRequested: _requestExit);
     unawaited(_start());
   }
 
@@ -120,9 +120,7 @@ class _EditorScreenState extends State<EditorScreen> {
 
   @override
   void dispose() {
-    if (WindowControls.available) {
-      WindowControls.stopListening();
-    }
+    _lifecycle.dispose();
     _noticeTimer?.cancel();
     _editor.dispose();
     _suggestions.dispose();
@@ -180,16 +178,16 @@ class _EditorScreenState extends State<EditorScreen> {
     return restore;
   }
 
-  Future<void> _requestClose() async {
+  Future<AppExitResponse> _requestExit() async {
     if (_closing) {
-      return;
+      return AppExitResponse.cancel;
     }
     _closing = true;
     try {
       if (_editor.modified && _editor.autosaves) {
         await _save();
         if (_editor.modified) {
-          return;
+          return AppExitResponse.cancel;
         }
       }
       if (_editor.modified && mounted) {
@@ -198,18 +196,18 @@ class _EditorScreenState extends State<EditorScreen> {
           name: _fileName(),
         );
         if (choice == UnsavedChoice.cancel) {
-          return;
+          return AppExitResponse.cancel;
         }
         if (choice == UnsavedChoice.save) {
           await _save();
           if (_editor.modified) {
-            return;
+            return AppExitResponse.cancel;
           }
         } else {
           await _editor.discardRecovery();
         }
       }
-      WindowControls.forceClose();
+      return AppExitResponse.exit;
     } finally {
       _closing = false;
     }

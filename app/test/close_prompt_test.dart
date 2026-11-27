@@ -1,7 +1,6 @@
-import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mauna_ranga/main.dart';
@@ -10,8 +9,6 @@ import 'package:mauna_ranga/settings/app_settings.dart';
 import 'package:mauna_ranga/settings/settings_store.dart';
 
 import 'rust_library.dart';
-
-const MethodChannel channel = MethodChannel('mauna_ranga/window');
 
 Future<void> settle(WidgetTester tester) async {
   for (int i = 0; i < 8; i++) {
@@ -22,42 +19,22 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
-Future<void> requestClose(WidgetTester tester) async {
-  unawaited(
-    tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-      channel.name,
-      const StandardMethodCodec().encodeMethodCall(
-        const MethodCall('closeRequested'),
-      ),
-      (ByteData? data) {},
-    ),
-  );
+Future<Future<AppExitResponse>> requestClose(WidgetTester tester) async {
+  final Future<AppExitResponse> response = tester.binding
+      .handleRequestAppExit();
   await settle(tester);
+  return response;
 }
 
 class Setup {
-  Setup(this.dir, this.script, this.recovery, this.calls);
+  Setup(this.dir, this.script, this.recovery);
 
   final Directory dir;
   final File script;
   final RecoveryStore recovery;
-  final List<String> calls;
 }
 
 Future<Setup> start(WidgetTester tester) async {
-  final List<String> calls = <String>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-    MethodCall call,
-  ) async {
-    calls.add(call.method);
-    return null;
-  });
-  addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      null,
-    ),
-  );
   await tester.binding.setSurfaceSize(const Size(1280, 800));
   final Directory dir = Directory.systemTemp.createTempSync('ranga_close');
   addTearDown(() => dir.deleteSync(recursive: true));
@@ -75,7 +52,7 @@ Future<Setup> start(WidgetTester tester) async {
     ),
   );
   await settle(tester);
-  return Setup(dir, script, recovery, calls);
+  return Setup(dir, script, recovery);
 }
 
 Future<void> edit(WidgetTester tester) async {
@@ -92,20 +69,20 @@ void main() {
   testWidgets('a clean document closes without a prompt', (
     WidgetTester tester,
   ) async {
-    final Setup setup = await start(tester);
-    await requestClose(tester);
+    await start(tester);
+    final Future<AppExitResponse> response = await requestClose(tester);
     expect(find.text('Unsaved changes'), findsNothing);
-    expect(setup.calls, contains('forceClose'));
+    expect(await response, AppExitResponse.exit);
   });
 
   testWidgets('Cancel keeps the window open', (WidgetTester tester) async {
-    final Setup setup = await start(tester);
+    await start(tester);
     await edit(tester);
-    await requestClose(tester);
+    final Future<AppExitResponse> response = await requestClose(tester);
     expect(find.text('Unsaved changes'), findsWidgets);
     await tester.tap(find.text('Cancel'));
     await settle(tester);
-    expect(setup.calls, isNot(contains('forceClose')));
+    expect(await response, AppExitResponse.cancel);
     expect(find.text('Unsaved changes'), findsNothing);
   });
 
@@ -114,14 +91,14 @@ void main() {
   ) async {
     final Setup setup = await start(tester);
     await edit(tester);
-    await requestClose(tester);
+    final Future<AppExitResponse> response = await requestClose(tester);
     await tester.tap(find.text('Save'));
     await settle(tester);
+    expect(await response, AppExitResponse.exit);
     expect(
       setup.script.readAsStringSync(),
       'INT. ROOM - DAY\n\nText changed.\n',
     );
-    expect(setup.calls, contains('forceClose'));
   });
 
   testWidgets('Discard closes and removes the recovery copy', (
@@ -132,10 +109,10 @@ void main() {
     await tester.runAsync(
       () => setup.recovery.write(setup.script.path, 'draft'),
     );
-    await requestClose(tester);
+    final Future<AppExitResponse> response = await requestClose(tester);
     await tester.tap(find.text('Discard'));
     await settle(tester);
-    expect(setup.calls, contains('forceClose'));
+    expect(await response, AppExitResponse.exit);
     expect(setup.script.readAsStringSync(), 'INT. ROOM - DAY\n\nText.\n');
     expect(
       setup.dir.listSync().any((e) => e.path.endsWith('recovery.json')),
